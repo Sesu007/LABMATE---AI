@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<!-- saved from url=(0083)file:///C:/Users/sesut/Downloads/LabMate_AI_-_Organic_Reaction_Predictor%20(4).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabMate AI - Organic Reaction Predictor</title>
+<style>
+:root{
+  --bg-deep:#0d1a17;
+  --bg-panel:#132621;
+  --bg-panel-raised:#183028;
+  --line:#431ad6;
+  --phosphor:#7CFFC4;
+  --phosphor-dim:#4fd6a3;
+  --amber:#ffb020;
+  --amber-dim:#c98a17;
+  --paper:#eef1ea;
+  --paper-dim:#a9bdb3;
+  --danger:#e72716;
+  --font-display:'Space Mono', 'JetBrains Mono', monospace;
+  --font-body:'IBM Plex Sans', 'Inter', -apple-system, sans-serif;
+  --font-data:'JetBrains Mono', 'Space Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse at 15% -10%, rgba(124,255,196,0.08), transparent 45%),
+    radial-gradient(ellipse at 90% 0%, rgba(255,176,32,0.07), transparent 40%),
+    var(--bg-deep);
+  color:var(--paper);
+  font-family:var(--font-body);
+  min-height:100vh;
+  line-height:1.5;
+}
+.wrap{max-width:980px;margin:0 auto;padding:36px 20px 80px;}
+
+/* ---------- Header ---------- */
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:36px;position:relative;}
+.eyebrow{
+  font-family:var(--font-data);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--amber);
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 8px var(--phosphor);animation:pulse 2.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+h1{
+  font-family:var(--font-display);
+  font-size:clamp(32px,6vw,52px);
+  margin:0;
+  letter-spacing:-0.01em;
+  color:var(--paper);
+}
+h1 span{color:var(--phosphor);}
+.tagline{
+  font-family:var(--font-data);
+  color:var(--paper-dim);
+  font-size:14px;
+  border-left:2px solid var(--amber);
+  padding-left:10px;
+  margin-top:4px;
+}
+
+/* ---------- Card shell ---------- */
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:26px;
+  margin-bottom:22px;
+  position:relative;
+}
+.panel::before{
+  content:attr(data-tag);
+  position:absolute;top:-11px;left:18px;
+  background:var(--bg-deep);
+  padding:0 8px;
+  font-family:var(--font-data);
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--phosphor-dim);
+  text-transform:uppercase;
+}
+
+/* ---------- Form ---------- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{
+  font-family:var(--font-data);
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--paper-dim);
+}
+.field input, .field select{
+  background:var(--bg-deep);
+  border:1px solid var(--line);
+  border-radius:4px;
+  color:var(--paper);
+  padding:11px 12px;
+  font-family:var(--font-body);
+  font-size:15px;
+  outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus{
+  border-color:var(--phosphor);
+  box-shadow:0 0 0 3px rgba(124,255,196,0.12);
+}
+.field input::placeholder{color:#5a6f68;}
+
+.examples{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  font-family:var(--font-data);
+  font-size:12px;
+  background:var(--bg-panel-raised);
+  border:1px solid var(--line);
+  color:var(--paper-dim);
+  padding:7px 11px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.chip:hover{border-color:var(--phosphor-dim);color:var(--phosphor);}
+
+.predict-row{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap;}
+button#predictBtn{
+  font-family:var(--font-data);
+  font-size:14px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  background:var(--phosphor);
+  color:#06140f;
+  border:none;
+  padding:14px 26px;
+  border-radius:4px;
+  cursor:pointer;
+  font-weight:700;
+  transition:transform .1s, box-shadow .15s;
+  box-shadow:0 0 0 rgba(124,255,196,0);
+}
+button#predictBtn:hover{box-shadow:0 0 22px rgba(124,255,196,0.35);}
+button#predictBtn:active{transform:scale(.97);}
+button#predictBtn:disabled{opacity:.5;cursor:not-allowed;}
+.hint-msg{font-family:var(--font-data);font-size:12px;color:var(--danger);min-height:16px;}
+
+/* ---------- Reaction arrow (signature element) ---------- */
+.reaction-strip{
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  padding:26px 10px;flex-wrap:wrap;
+  font-family:var(--font-data);
+}
+.rx-box{
+  background:var(--bg-panel-raised);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:14px 20px;
+  min-width:130px;
+  text-align:center;
+  font-size:14px;
+  color:var(--paper);
+}
+.rx-box .rx-label{font-size:10px;color:var(--paper-dim);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px;}
+.rx-arrow{
+  position:relative;
+  width:90px;height:2px;
+  background:var(--line);
+  overflow:visible;
+}
+.rx-arrow::after{
+  content:"";position:absolute;right:-1px;top:-4px;
+  border:5px solid transparent;border-left-color:var(--line);
+}
+.rx-arrow.active{background:var(--phosphor);box-shadow:0 0 10px var(--phosphor);}
+.rx-arrow.active::after{border-left-color:var(--phosphor);}
+.rx-box.product{border-color:var(--amber-dim);}
+.rx-box.product.filled{border-color:var(--amber);box-shadow:0 0 16px rgba(255,176,32,0.25);}
+
+/* ---------- Results ---------- */
+#results{display:none;}
+#results.show{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:760px){.results-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.results-grid{grid-template-columns:1fr;}}
+
+.stat-card{
+  background:var(--bg-panel-raised);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:16px;
+}
+.stat-card .k{
+  font-family:var(--font-data);
+  font-size:10px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--phosphor-dim);
+  margin-bottom:8px;
+  display:block;
+}
+.stat-card .v{font-size:16px;color:var(--paper);font-weight:600;}
+.stat-card.wide{grid-column:1/-1;}
+.stat-card .v.mono{font-family:var(--font-data);}
+
+.safety-card{border-color:rgba(255,107,94,0.35);background:rgba(255,107,94,0.05);}
+.safety-card .k{color:var(--danger);}
+.safety-card ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--paper);}
+.safety-card li{margin-bottom:4px;}
+
+.stars{font-size:18px;letter-spacing:2px;}
+.star-on{color:var(--amber);}
+.star-off{color:#3a4a44;}
+
+.confidence-tag{
+  display:inline-block;
+  font-family:var(--font-data);
+  font-size:10px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:4px 9px;
+  border-radius:999px;
+  margin-top:10px;
+}
+.confidence-high{background:rgba(124,255,196,0.12);color:var(--phosphor);border:1px solid rgba(124,255,196,0.3);}
+.confidence-low{background:rgba(255,176,32,0.12);color:var(--amber);border:1px solid rgba(255,176,32,0.3);}
+
+/* ---------- Mode nav ---------- */
+.mode-nav{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+.mode-btn{
+  font-family:var(--font-data);
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  background:var(--bg-panel);
+  border:1px solid var(--line);
+  color:var(--paper-dim);
+  padding:11px 18px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.mode-btn:hover{border-color:var(--phosphor-dim);color:var(--phosphor);}
+.mode-btn.active{background:var(--phosphor);color:#06140f;border-color:var(--phosphor);font-weight:700;}
+
+/* ---------- Organic Component Analysis — new page ---------- */
+#organicPage{display:none;}
+#organicPage.show{display:block;animation:fadeUp .4s ease;}
+
+.back-row{display:flex;align-items:center;margin-bottom:20px;}
+.back-btn{
+  font-family:var(--font-data);
+  font-size:12px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--paper-dim);
+  padding:9px 16px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.back-btn:hover{border-color:var(--phosphor-dim);color:var(--phosphor);}
+
+.compound-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;}
+.compound-row .field{flex:1;min-width:220px;}
+button#analyzeBtn{
+  font-family:var(--font-data);
+  font-size:14px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  background:var(--amber);
+  color:#241800;
+  border:none;
+  padding:14px 26px;
+  border-radius:4px;
+  cursor:pointer;
+  font-weight:700;
+  transition:transform .1s, box-shadow .15s;
+  white-space:nowrap;
+}
+button#analyzeBtn:hover{box-shadow:0 0 22px rgba(255,176,32,0.35);}
+button#analyzeBtn:active{transform:scale(.97);}
+
+/* Lab-report styled sheet, echoing the ruled-notebook layout */
+.report-sheet{
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent, transparent 38px,
+      rgba(124,255,196,0.07) 39px, rgba(124,255,196,0.07) 40px
+    ),
+    var(--bg-panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--amber);
+  border-radius:6px;
+  padding:30px 26px 30px 40px;
+  margin-top:22px;
+  position:relative;
+}
+.report-title{
+  font-family:var(--font-display);
+  font-size:22px;
+  color:var(--phosphor);
+  text-align:center;
+  text-decoration:underline;
+  text-underline-offset:6px;
+  margin-bottom:26px;
+  letter-spacing:.03em;
+}
+.report-lead{
+  font-family:var(--font-body);
+  font-size:15px;
+  color:var(--paper-dim);
+  margin-bottom:20px;
+}
+.report-lead b{color:var(--paper);}
+.report-subhead{
+  font-family:var(--font-data);
+  font-size:12px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  text-decoration:underline;
+  color:var(--paper-dim);
+  margin-bottom:14px;
+}
+.report-list{list-style:none;margin:0;padding:0;counter-reset:item;}
+.report-list li{
+  counter-increment:item;
+  display:flex;
+  gap:14px;
+  padding:14px 0;
+  border-bottom:1px dashed var(--line);
+}
+.report-list li:last-child{border-bottom:none;}
+.report-list li::before{
+  content:counter(item)".";
+  font-family:var(--font-data);
+  font-weight:700;
+  color:var(--amber);
+  min-width:22px;
+  flex-shrink:0;
+}
+.report-item-label{
+  font-family:var(--font-body);
+  font-size:14px;
+  color:var(--paper-dim);
+  min-width:190px;
+  flex-shrink:0;
+}
+.report-item-value{
+  font-family:var(--font-body);
+  font-size:15px;
+  color:var(--paper);
+  font-weight:600;
+}
+.report-tag{
+  display:inline-block;
+  font-family:var(--font-data);
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(124,255,196,0.12);
+  color:var(--phosphor);
+  border:1px solid rgba(124,255,196,0.3);
+  margin-left:8px;
+}
+@media(max-width:600px){
+  .report-list li{flex-direction:column;gap:4px;}
+  .report-item-label{min-width:0;}
+  .report-sheet{padding:24px 16px 24px 22px;}
+}
+
+.report-download-row{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:24px;padding-top:20px;border-top:1px dashed var(--line);
+}
+button#downloadPdfBtn{
+  font-family:var(--font-data);
+  font-size:13px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  background:var(--amber);
+  color:#221602;
+  border:none;
+  padding:12px 22px;
+  border-radius:4px;
+  cursor:pointer;
+  font-weight:700;
+  transition:transform .1s, box-shadow .15s;
+}
+button#downloadPdfBtn:hover{box-shadow:0 0 20px rgba(255,176,32,0.35);}
+button#downloadPdfBtn:active{transform:scale(.97);}
+button#downloadPdfBtn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ---------- Footer / disclosure ---------- */
+.disclosure{
+  font-size:13px;
+  color:var(--paper-dim);
+  border-top:1px dashed var(--line);
+  margin-top:40px;
+  padding-top:20px;
+}
+.disclosure strong{color:var(--paper);}
+footer{margin-top:30px;text-align:center;font-family:var(--font-data);font-size:11px;color:#516a62;}
+</style>
+<script src="./LabMate AI - Organic Reaction Predictors_files/jspdf.umd.min.js.download"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Rule-based prototype — v1.0</div>
+    <h1>🧪 LabMate <span>AI - Organic Reaction Predictor</span></h1>
+    <div class="tagline">"Predict Before You Perform"</div>
+  </header>
+
+  <div class="mode-nav">
+    <button class="mode-btn active" id="navReaction">▶ Reaction Predictor</button>
+    <button class="mode-btn" id="navOrganic">🧬 Organic Component Analysis</button>
+  </div>
+
+  <div id="mainPage" style="display: block;">
+
+  <div class="panel" data-tag="Reaction Input">
+    <div class="form-grid">
+      <div class="field">
+        <label for="reactant">Reactant</label>
+        <input id="reactant" type="text" placeholder="e.g. Benzene, 2-Bromobutane, Ethanol">
+      </div>
+      <div class="field">
+        <label for="reagent">Reagent / Conditions</label>
+        <input id="reagent" type="text" placeholder="e.g. HNO3 + H2SO4, NaOH (alcoholic)">
+      </div>
+      <div class="field">
+        <label for="temp">Temperature (optional)</label>
+        <input id="temp" type="text" placeholder="e.g. 25°C, reflux">
+      </div>
+      <div class="field">
+        <label for="solvent">Solvent (optional)</label>
+        <input id="solvent" type="text" placeholder="e.g. Ethanol, DCM, none">
+      </div>
+    </div>
+
+    <div class="examples" id="examples"><button type="button" class="chip">Benzene + HNO3/H2SO4</button><button type="button" class="chip">2-Bromobutane + NaOH (alc.)</button><button type="button" class="chip">Ethanol + PCC</button><button type="button" class="chip">Propene + HBr</button><button type="button" class="chip">Acetic acid + Ethanol/H2SO4</button><button type="button" class="chip">Benzene + CH3COCl/AlCl3</button><button type="button" class="chip">Phenol + CHCl3/NaOH</button><button type="button" class="chip">Acetophenone + Zn-Hg/HCl</button><button type="button" class="chip">Propene + B2H6/H2O2-NaOH</button></div>
+
+    <div class="predict-row">
+      <button id="predictBtn">▶ Predict Reaction</button>
+      <div class="hint-msg" id="hintMsg"></div>
+    </div>
+  </div>
+
+  <div class="panel" data-tag="Reaction Preview" id="previewPanel" style="display: block;">
+    <div class="reaction-strip">
+      <div class="rx-box" id="rxReactant"><span class="rx-label">Reactant</span>Acetophenone</div>
+      <div class="rx-arrow active" id="rxArrow"></div>
+      <div class="rx-box" id="rxReagent"><span class="rx-label">Reagent</span>Zn-Hg amalgam + conc. HCl</div>
+      <div class="rx-arrow active" id="rxArrow2"></div>
+      <div class="rx-box product filled" id="rxProduct"><span class="rx-label">Product</span>Corresponding alkylbenzene</div>
+    </div>
+  </div>
+
+  <div id="results" class="panel show" data-tag="AI Prediction">
+    <div class="results-grid">
+      <div class="stat-card wide">
+        <span class="k">Major Product</span>
+        <div class="v" id="outProduct">Corresponding alkylbenzene (C=O fully reduced to CH2)</div>
+        <span class="confidence-tag confidence-high" id="confidenceTag">Matched known reaction rule</span>
+      </div>
+      <div class="stat-card">
+        <span class="k">Mechanism</span>
+        <div class="v" id="outMechanism">Clemmensen Reduction (surface-mediated reduction under strongly acidic conditions)</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Reaction Type</span>
+        <div class="v" id="outType">Reduction</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Estimated Yield</span>
+        <div class="v mono" id="outYield">70–90%</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Temperature</span>
+        <div class="v mono" id="outTemp">Reflux with conc. HCl</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Catalyst</span>
+        <div class="v" id="outCatalyst">Zn(Hg) amalgam</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Solvent Recommendation</span>
+        <div class="v" id="outSolvent">Concentrated HCl</div>
+      </div>
+      <div class="stat-card wide">
+        <span class="k">Predicted Spectra</span>
+        <div class="v" id="outSpectra">
+    <div class="spectra-list">
+      <div class="spectra-item"><span class="spec-label">IR:</span>C–H stretch 2850–2960 cm⁻¹</div>
+      <div class="spectra-item"><span class="spec-label">¹H NMR:</span>Alkyl protons 0.9–2.0 ppm</div>
+      <div class="spectra-item"><span class="spec-label">¹³C NMR:</span>Alkyl carbons 10–45 ppm</div>
+    </div>
+  </div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Reaction Time</span>
+        <div class="v mono" id="outTime">3–6 hr reflux</div>
+      </div>
+      <div class="stat-card">
+        <span class="k">Green Chemistry Score</span>
+        <div class="v stars" id="outGreen"><span class="star-on">★</span><span class="star-off">★</span><span class="star-off">★</span><span class="star-off">★</span><span class="star-off">★</span></div>
+      </div>
+      <div class="stat-card wide safety-card">
+        <span class="k">⚠ Safety Precautions</span>
+        <ul id="outSafety"><li>Mercury amalgam requires careful handling and disposal</li><li>Conc. HCl is corrosive — fume hood</li><li>Not suitable for acid- or base-sensitive substrates</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclosure">
+    <strong>How this works:</strong> LabMate AI v1.0 uses a curated rule-based reaction
+    database (SN1/SN2/E1/E2, electrophilic aromatic substitution, addition, oxidation,
+    esterification, etc.) plus a keyword-matching engine — not a trained ML model on
+    millions of reactions. Predictions marked <em>"Low confidence — generic estimate"</em>
+    are pattern-based fallbacks, not database matches. This is a transparent hackathon
+    prototype meant to demonstrate the concept; it is not a substitute for real experimental
+    validation or a verified literature search.
+  </div>
+
+  <footer>LabMate AI - Organic Reaction Predictor · Prototype for demonstration purposes only · Not for real lab safety decisions</footer>
+
+  </div><!-- /mainPage -->
+
+  <!-- ============================================================
+       ORGANIC COMPONENT ANALYSIS — new page
+       ============================================================ -->
+  <div id="organicPage" class="">
+
+    <div class="panel" data-tag="Compound Input">
+      <div class="compound-row">
+        <div class="field">
+          <label for="compoundInput">Organic Compound Name</label>
+          <input id="compoundInput" type="text" placeholder="e.g. Benzoic acid, Aniline, Glucose, Phenol">
+        </div>
+        <button id="analyzeBtn">🔬 Analyze Compound</button>
+      </div>
+      <div class="examples" id="compoundExamples"><button type="button" class="chip">Benzoic acid</button><button type="button" class="chip">Aniline</button><button type="button" class="chip">Phenol</button><button type="button" class="chip">Glucose</button><button type="button" class="chip">Acetone</button><button type="button" class="chip">Urea</button><button type="button" class="chip">Salicylic acid</button><button type="button" class="chip">Naphthalene</button><button type="button" class="chip">Resorcinol</button><button type="button" class="chip">p-Nitroaniline</button><button type="button" class="chip">Thiourea</button><button type="button" class="chip">Chloroform</button><button type="button" class="chip">Pyridine</button><button type="button" class="chip">Pyrrole</button><button type="button" class="chip">Furan</button><button type="button" class="chip">Thiophene</button><button type="button" class="chip">Aspirin</button><button type="button" class="chip">Glycine</button><button type="button" class="chip">Alanine</button><button type="button" class="chip">Oleic acid</button><button type="button" class="chip">Stearic acid</button><button type="button" class="chip">Phenylacetic acid</button><button type="button" class="chip">Benzyl chloride</button><button type="button" class="chip">Lactic acid</button><button type="button" class="chip">Picric acid</button><button type="button" class="chip">Piperidine</button><button type="button" class="chip">Quinoline</button><button type="button" class="chip">Indole</button><button type="button" class="chip">Diethyl ether</button><button type="button" class="chip">Anisole</button><button type="button" class="chip">Cysteine</button><button type="button" class="chip">Maltose</button><button type="button" class="chip">tert-Butanol</button><button type="button" class="chip">Triethylamine</button></div>
+      <div class="hint-msg" id="compoundHint"></div>
+    </div>
+
+    <div id="reportPanel" class="report-sheet" style="display:none;">
+      <div class="report-title">Experiment</div>
+      <div class="report-lead">
+        <b>Report:</b><br>
+        The given organic compound is <b id="reportCompoundName">—</b><span class="report-tag" id="reportConfidence"></span>.
+      </div>
+      <div class="report-subhead">Characteristics:</div>
+      <ol class="report-list" id="reportList"></ol>
+      <div class="report-download-row">
+        <button id="downloadPdfBtn" type="button">⬇ Download PDF</button>
+        <span class="hint-msg" id="pdfHint"></span>
+      </div>
+    </div>
+
+    <div class="disclosure">
+      <strong>How this works:</strong> This module runs a keyword/rule-matching lookup against
+      a curated database of 50+ common qualitative-organic-analysis compounds — acids, phenols,
+      amines, amides, aldehydes, ketones, alcohols, esters, carbohydrates, aromatic hydrocarbons/
+      halides, and sulfur-containing compounds (the same style of unknowns used in undergraduate
+      practicals). If the compound isn't a database match, it
+      falls back to a structure/name heuristic (e.g. "-oic acid" → acidic, "-amine"/"aniline" →
+      basic, ring keywords → aromatic) and is flagged as a <em>low-confidence estimate</em>.
+      Always confirm with real qualitative tests (litmus, solubility trials, Beilstein test,
+      Lassaigne's test, derivative melting point, etc.) before reporting results.
+    </div>
+
+  </div><!-- /organicPage -->
+
+</div>
+
+<script>
+/* =========================================================
+   LabMate AI — Rule-Based Prediction Engine
+   ========================================================= */
+
+const REACTIONS = [
+  {
+    id:"nitration-benzene",
+    reactant:["benzene"],
+    reagent:["hno3","h2so4","nitric","nitrating mixture"],
+    product:"Nitrobenzene",
+    mechanism:"Electrophilic Aromatic Substitution (EAS)",
+    type:"Aromatic Nitration",
+    yield:"90–93%",
+    temp:"50–60°C",
+    catalyst:"Concentrated H2SO4 (generates NO2+ electrophile)",
+    solvent:"None (neat mixed acid)",
+    time:"30–45 min",
+    safety:["Corrosive strong acids — wear gloves, goggles, and a lab coat","Highly exothermic — add reagents slowly with cooling","Nitrobenzene is toxic — use in a fume hood"],
+    green:2
+  },
+  {
+    id:"bromination-benzene",
+    reactant:["benzene"],
+    reagent:["br2","febr3","bromine"],
+    product:"Bromobenzene",
+    mechanism:"Electrophilic Aromatic Substitution (EAS)",
+    type:"Aromatic Halogenation",
+    yield:"80–88%",
+    temp:"25–40°C",
+    catalyst:"FeBr3 (Lewis acid, polarizes Br–Br bond)",
+    solvent:"None or CCl4/DCM",
+    time:"1–2 hr",
+    safety:["Br2 is corrosive and toxic — use fume hood","FeBr3 is moisture sensitive and irritating","Avoid skin contact with bromine vapor"],
+    green:2
+  },
+  {
+    id:"chlorination-benzene",
+    reactant:["benzene"],
+    reagent:["cl2","alcl3","chlorine"],
+    product:"Chlorobenzene",
+    mechanism:"Electrophilic Aromatic Substitution (EAS)",
+    type:"Aromatic Halogenation",
+    yield:"78–85%",
+    temp:"25–35°C",
+    catalyst:"AlCl3 (Lewis acid catalyst)",
+    solvent:"None (neat) or DCM",
+    time:"1–2 hr",
+    safety:["Cl2 gas is highly toxic — fume hood mandatory","AlCl3 reacts violently with water","Wear full PPE"],
+    green:2
+  },
+  {
+    id:"friedel-crafts-alkylation",
+    reactant:["benzene","toluene"],
+    reagent:["alcl3","alkyl halide","ch3cl","c2h5cl"],
+    product:"Alkylbenzene (e.g., toluene / ethylbenzene)",
+    mechanism:"Electrophilic Aromatic Substitution — Friedel–Crafts Alkylation",
+    type:"Aromatic Alkylation",
+    yield:"60–75% (polyalkylation common)",
+    temp:"25–35°C",
+    catalyst:"AlCl3 (Lewis acid)",
+    solvent:"None or DCM",
+    time:"1–3 hr",
+    safety:["AlCl3 is moisture-reactive and corrosive","Watch for carbocation rearrangement side-products","Fume hood required"],
+    green:2
+  },
+  {
+    id:"e2-secondary-halide",
+    reactant:["2-bromobutane","bromobutane","2-chlorobutane","sec-butyl halide"],
+    reagent:["naoh alcoholic","koh alcoholic","alcoholic naoh","kotbu","alc. koh"],
+    product:"But-2-ene (major: trans/E-2-butene, Zaitsev product)",
+    mechanism:"E2 Elimination (bimolecular, anti-periplanar geometry)",
+    type:"Elimination",
+    yield:"82–90%",
+    temp:"Reflux (~78°C, ethanolic)",
+    catalyst:"None (strong bulky base drives elimination)",
+    solvent:"Ethanol (alcoholic medium favors elimination over substitution)",
+    time:"1–3 hr reflux",
+    safety:["Ethanolic NaOH/KOH is caustic and flammable","Use reflux condenser, avoid open flame","Wear gloves and goggles"],
+    green:3
+  },
+  {
+    id:"sn2-primary-halide",
+    reactant:["1-bromopropane","bromoethane","primary halide","1-chloropropane","ethyl bromide","methyl bromide"],
+    reagent:["naoh aqueous","aq. naoh","koh aqueous","nan3","strong nucleophile"],
+    product:"Corresponding primary alcohol (via direct backside attack)",
+    mechanism:"SN2 (bimolecular nucleophilic substitution, Walden inversion)",
+    type:"Nucleophilic Substitution",
+    yield:"85–93%",
+    temp:"25–60°C",
+    catalyst:"None required",
+    solvent:"Water or aqueous ethanol",
+    time:"30 min – 2 hr",
+    safety:["Alkyl halides are volatile and potentially carcinogenic — fume hood","NaOH is caustic","Avoid inhalation of halide vapors"],
+    green:3
+  },
+  {
+    id:"sn1-tertiary-halide",
+    reactant:["tert-butyl bromide","2-bromo-2-methylpropane","tertiary halide","t-butyl chloride"],
+    reagent:["water","ethanol","weak nucleophile","h2o","solvolysis"],
+    product:"tert-Butyl alcohol (or corresponding ether with alcohol solvent)",
+    mechanism:"SN1 (unimolecular, via stable tertiary carbocation)",
+    type:"Nucleophilic Substitution",
+    yield:"70–80%",
+    temp:"25–40°C",
+    catalyst:"None (polar protic solvent stabilizes carbocation)",
+    solvent:"Water/ethanol mixture (polar protic)",
+    time:"1–4 hr",
+    safety:["Alkyl halide is flammable and irritating","Possible carbocation rearrangement — expect minor isomer byproducts","Use fume hood"],
+    green:3
+  },
+  {
+    id:"alkene-hbr-markovnikov",
+    reactant:["propene","2-methylpropene","isobutylene","alkene"],
+    reagent:["hbr","hydrobromic acid"],
+    product:"Markovnikov addition product (Br on more substituted carbon)",
+    mechanism:"Electrophilic Addition (via more stable carbocation)",
+    type:"Addition",
+    yield:"85–90%",
+    temp:"0–25°C",
+    catalyst:"None",
+    solvent:"DCM or neat",
+    time:"30–60 min",
+    safety:["HBr is corrosive gas/acid — fume hood","Exothermic reaction — add slowly, cool if needed","Wear acid-resistant gloves"],
+    green:3
+  },
+  {
+    id:"alkene-hbr-peroxide",
+    reactant:["propene","alkene"],
+    reagent:["hbr peroxide","peroxide","ro-or","anti-markovnikov"],
+    product:"Anti-Markovnikov addition product (Br on less substituted carbon)",
+    mechanism:"Free Radical Addition (peroxide effect / Kharasch effect)",
+    type:"Addition (Radical)",
+    yield:"75–85%",
+    temp:"25–40°C",
+    catalyst:"Peroxide initiator (e.g., benzoyl peroxide)",
+    solvent:"None or inert solvent",
+    time:"1–2 hr",
+    safety:["Peroxides are shock/heat sensitive — handle with care","HBr is corrosive — fume hood","Avoid oxygen exposure during radical steps"],
+    green:2
+  },
+  {
+    id:"alkene-br2",
+    reactant:["ethylene","propene","alkene","cyclohexene"],
+    reagent:["br2","bromine water","bromine"],
+    product:"vicinal dibromide (anti addition)",
+    mechanism:"Electrophilic Addition via bromonium ion intermediate",
+    type:"Addition",
+    yield:"88–95%",
+    temp:"0–25°C",
+    catalyst:"None",
+    solvent:"DCM or CCl4",
+    time:"15–30 min",
+    safety:["Br2 is toxic and corrosive — fume hood mandatory","Avoid skin contact — causes severe burns","Used diagnostically to test for unsaturation"],
+    green:2
+  },
+  {
+    id:"alkene-hydrogenation",
+    reactant:["alkene","cyclohexene","propene","oleic acid"],
+    reagent:["h2","pd/c","pd","pt","ni","hydrogenation"],
+    product:"Corresponding saturated alkane",
+    mechanism:"Syn addition — heterogeneous catalytic hydrogenation",
+    type:"Reduction",
+    yield:"90–98%",
+    temp:"25°C (or elevated with Ni)",
+    catalyst:"Pd/C, PtO2, or Raney Ni",
+    solvent:"Ethanol or ethyl acetate",
+    time:"1–4 hr (under H2 atmosphere)",
+    safety:["H2 gas is highly flammable — no open flames, good ventilation","Pd/C catalyst is a fire risk when dry","Use a balloon or H2 line with proper venting"],
+    green:5
+  },
+  {
+    id:"alcohol-oxidation-pcc",
+    reactant:["ethanol","1-propanol","primary alcohol","secondary alcohol","2-propanol","isopropanol"],
+    reagent:["pcc","pyridinium chlorochromate"],
+    product:"Aldehyde (from 1° alcohol) or Ketone (from 2° alcohol)",
+    mechanism:"Oxidation (mild — stops at aldehyde, no over-oxidation)",
+    type:"Oxidation",
+    yield:"80–90%",
+    temp:"0–25°C",
+    catalyst:"None (PCC is the stoichiometric oxidant)",
+    solvent:"Dichloromethane (DCM)",
+    time:"30 min – 1 hr",
+    safety:["Chromium(VI) reagents are toxic and carcinogenic — fume hood, gloves","Dispose of chromium waste per hazardous waste protocol","Avoid inhalation of DCM vapor"],
+    green:1
+  },
+  {
+    id:"alcohol-oxidation-kmno4",
+    reactant:["ethanol","1-propanol","primary alcohol","methanol"],
+    reagent:["kmno4","potassium permanganate","h2so4 kmno4"],
+    product:"Carboxylic acid (full oxidation)",
+    mechanism:"Strong Oxidation (over-oxidation of primary alcohol)",
+    type:"Oxidation",
+    yield:"70–82%",
+    temp:"Reflux (~80°C)",
+    catalyst:"Dilute H2SO4",
+    solvent:"Water",
+    time:"1–3 hr reflux",
+    safety:["KMnO4 is a strong oxidizer — fire/explosion risk with organics if concentrated","Wear gloves — stains skin","Add reagents slowly, monitor exotherm"],
+    green:2
+  },
+  {
+    id:"esterification",
+    reactant:["acetic acid","carboxylic acid","propanoic acid","benzoic acid"],
+    reagent:["ethanol","h2so4","methanol","fischer esterification"],
+    product:"Corresponding ester (e.g., ethyl acetate) + water",
+    mechanism:"Fischer Esterification (acid-catalyzed nucleophilic acyl substitution)",
+    type:"Condensation",
+    yield:"60–75% (equilibrium-limited)",
+    temp:"Reflux (~78°C)",
+    catalyst:"Concentrated H2SO4",
+    solvent:"Excess alcohol acts as solvent",
+    time:"1–2 hr reflux",
+    safety:["H2SO4 is highly corrosive","Reaction is reversible — use excess alcohol or remove water to drive equilibrium","Fume hood recommended, esters are flammable"],
+    green:3
+  },
+  {
+    id:"grignard-addition",
+    reactant:["acetone","formaldehyde","benzaldehyde","ketone","aldehyde"],
+    reagent:["ch3mgbr","grignard","c2h5mgbr","mgbr"],
+    product:"Secondary or tertiary alcohol (after aqueous workup)",
+    mechanism:"Nucleophilic Addition to carbonyl, then protonation",
+    type:"Addition",
+    yield:"75–88%",
+    temp:"0°C then warm to 25°C",
+    catalyst:"None (anhydrous conditions essential)",
+    solvent:"Anhydrous diethyl ether or THF",
+    time:"1–2 hr + aqueous workup",
+    safety:["Grignard reagents are pyrophoric/moisture-reactive — strict anhydrous technique","Ether solvents are highly flammable","Quench carefully with dilute acid, exothermic"],
+    green:2
+  },
+  {
+    id:"alkyne-hydrogenation-full",
+    reactant:["alkyne","propyne","acetylene","2-butyne"],
+    reagent:["h2 excess","pd/c","pt","full hydrogenation"],
+    product:"Corresponding alkane",
+    mechanism:"Catalytic hydrogenation (two successive syn additions)",
+    type:"Reduction",
+    yield:"90–96%",
+    temp:"25°C",
+    catalyst:"Pd/C or PtO2 (excess H2)",
+    solvent:"Ethanol or ethyl acetate",
+    time:"2–4 hr",
+    safety:["H2 gas flammable — ventilated area, no flames","Catalyst is pyrophoric when dry","Monitor H2 uptake to confirm completion"],
+    green:5
+  },
+  {
+    id:"amine-alkylation",
+    reactant:["ammonia","primary amine","methylamine","aniline"],
+    reagent:["alkyl halide","ch3i","bromoethane","c2h5br"],
+    product:"Secondary amine salt (mixture of alkylation products likely)",
+    mechanism:"SN2 Nucleophilic Substitution (over-alkylation common)",
+    type:"Nucleophilic Substitution",
+    yield:"50–70% (statistical mixture)",
+    temp:"25–60°C",
+    catalyst:"None",
+    solvent:"Ethanol or acetonitrile",
+    time:"2–6 hr",
+    safety:["Alkyl halides are toxic/irritating — fume hood","Amines have strong odor and are toxic/corrosive","Over-alkylation is a known limitation — consider Gabriel synthesis for selectivity"],
+    green:2
+  }
+  ,
+  /* ---- Added reactions: saponification, aldol, Wittig, Diels–Alder, Suzuki, Sandmeyer, ozonolysis, Hofmann, SNAr ---- */
+  {
+    id:"ester-hydrolysis-saponification",
+    reactant:["ethyl acetate","methyl acetate","ester","carboxylic ester"],
+    reagent:["naoh","koh","aq naoh","saponification"],
+    product:"Carboxylate salt + alcohol (saponification) — acidification yields carboxylic acid",
+    mechanism:"Base-catalyzed hydrolysis (nucleophilic acyl substitution)",
+    type:"Hydrolysis (Saponification)",
+    yield:"85–95%",
+    temp:"Reflux (aqueous ethanol or water)",
+    catalyst:"None (strong base acts as reagent)",
+    solvent:"Water / aqueous ethanol",
+    time:"30 min – 2 hr",
+    safety:["NaOH/KOH are caustic — wear PPE","Neutralisation is exothermic — add acid carefully while cooling"],
+    green:3
+  },
+  {
+    id:"aldol-condensation",
+    reactant:["acetaldehyde","acetone","aldehyde","ketone"],
+    reagent:["naoh","koh","aldol","base"],
+    product:"β‑Hydroxy carbonyl (aldol) or α,β‑unsaturated carbonyl after dehydration",
+    mechanism:"Enolate formation → nucleophilic addition → dehydration",
+    type:"Carbon–Carbon bond formation (Aldol Condensation)",
+    yield:"60–85%",
+    temp:"0–25°C for addition; heat to effect dehydration",
+    catalyst:"NaOH or KOH (or LDA for kinetic control)",
+    solvent:"Ethanol or water",
+    time:"1–24 hr",
+    safety:["Aldehydes can be irritating and flammable","Strong bases are caustic; control exotherm"],
+    green:3
+  },
+  {
+    id:"wittig-olefination",
+    reactant:["benzaldehyde","aldehyde","ketone"],
+    reagent:["ph3p=ch2","wittig reagent","ylide"],
+    product:"Alkene (olefin) — stereochemistry depends on ylide stabilization",
+    mechanism:"Wittig reaction (phosphonium ylide addition, betaine collapse)",
+    type:"Olefin Synthesis (C–C bond formation)",
+    yield:"70–90%",
+    temp:"0–25°C to room temperature",
+    catalyst:"None",
+    solvent:"THF or DCM",
+    time:"30 min – 3 hr",
+    safety:["Phosphonium salts and ylides can be toxic/irritating","Triphenylphosphine oxide byproduct needs disposal"],
+    green:2
+  },
+  {
+    id:"diels-alder",
+    reactant:["cyclopentadiene","maleic anhydride","diene","dienophile"],
+    reagent:["heat","inert solvent","diels alder"],
+    product:"Cyclohexene adduct (Diels–Alder cycloaddition product)",
+    mechanism:"[4+2] Cycloaddition — concerted pericyclic mechanism",
+    type:"Cycloaddition (Diels–Alder)",
+    yield:"80–98%",
+    temp:"Room temperature to moderate heat depending on partners",
+    catalyst:"None (Lewis acids can accelerate/selectively direct)",
+    solvent:"Toluene, DCM, or neat",
+    time:"Minutes to hours",
+    safety:["Some dienes dimerize or peroxidize on standing — handle appropriately","Control exotherm when scaling up"],
+    green:4
+  },
+  {
+    id:"suzuki-coupling",
+    reactant:["aryl bromide","aryl chloride","aryl iodide","aryl halide"],
+    reagent:["arylboronic acid","pd catalyst","k2co3","suzuki"],
+    product:"Biaryl (cross-coupled product)",
+    mechanism:"Pd-catalysed cross-coupling via transmetalation and reductive elimination",
+    type:"Cross-Coupling (Suzuki–Miyaura)",
+    yield:"70–95%",
+    temp:"60–100°C",
+    catalyst:"Pd(PPh3)4 or Pd2(dba)3 + ligand",
+    solvent:"THF, dioxane, or aqueous ethanol",
+    time:"1–12 hr",
+    safety:["Palladium catalysts are toxic and expensive — handle with care","Aryl halides and bases are hazardous"],
+    green:3
+  },
+  {
+    id:"sandmeyer-reaction",
+    reactant:["aniline","arylamine"],
+    reagent:["naNO2","hcl","cucl","sandmeyer","diazotisation"],
+    product:"Aryl halide (e.g., chlorobenzene/bromobenzene) via diazonium replacement",
+    mechanism:"Diazotization followed by Sandmeyer substitution",
+    type:"Substitution (diazonium chemistry)",
+    yield:"50–85%",
+    temp:"0–5°C (diazotization kept cold)",
+    catalyst:"CuCl/CuBr for halogen introduction",
+    solvent:"Aqueous HCl",
+    time:"30 min – 2 hr",
+    safety:["Diazonium salts can be explosive when isolated — keep in cold solution","NOx gases evolve — use fume hood"],
+    green:2
+  },
+  {
+    id:"ozonolysis-alkene",
+    reactant:["alkene","cyclohexene","propene"],
+    reagent:["o3","ozone","zn","me2s","ozonolysis"],
+    product:"Carbonyl fragments (aldehydes/ketones) or carboxylic acids on oxidative workup",
+    mechanism:"Ozonolysis (1,3-dipolar cycloaddition to ozonide then workup)",
+    type:"Oxidative cleavage",
+    yield:"70–95%",
+    temp:"-78°C to 0°C (cold conditions often used)",
+    catalyst:"None",
+    solvent:"DCM or methanol",
+    time:"Minutes to 1 hr",
+    safety:["Ozone is highly toxic and oxidising — use specialized traps and fume hood","Ozonides can be explosive — perform reductive workup (Zn/Me2S) when possible"],
+    green:1
+  },
+  {
+    id:"hofmann-elimination",
+    reactant:["tertiary amine","quaternary ammonium salt","amine"],
+    reagent:["ch3i","ag2o","heat","alkyl halide then base"],
+    product:"Less substituted alkene (Hofmann product) — elimination from quaternary ammonium",
+    mechanism:"Hofmann elimination (E2-like elimination from quaternary ammonium)",
+    type:"Elimination (Hofmann)",
+    yield:"40–70%",
+    temp:"Reflux",
+    catalyst:"Ag2O or strong base",
+    solvent:"Ethanol or water",
+    time:"1–4 hr",
+    safety:["Methyl iodide is highly toxic and alkylating — use fume hood","Silver salts are hazardous and costly; dispose accordingly"],
+    green:1
+  },
+  {
+    id:"snar-nucleophilic-aromatic",
+    reactant:["nitrobenzene","halonitrobenzene","aryl halide"],
+    reagent:["naoh (fusion)","alkoxide","strong nucleophile"],
+    product:"Nucleophilic aromatic substitution product (addition–elimination; Meisenheimer intermediate)",
+    mechanism:"SNAr (addition–elimination via Meisenheimer complex)",
+    type:"Nucleophilic Aromatic Substitution",
+    yield:"40–85%",
+    temp:"Reflux or elevated temperature (fusion for some substrates)",
+    catalyst:"None",
+    solvent:"Polar aprotic solvents or fusion",
+    time:"1–12 hr",
+    safety:["Strong bases at high temperatures are caustic and hazardous","Many nitroarenes are toxic; use fume hood"],
+    green:2
+  },
+  {
+    id:"friedel-crafts-acylation",
+    reactant:["benzene","toluene","anisole"],
+    reagent:["acyl chloride","ch3cocl","acetyl chloride","alcl3 acyl","(ch3co)2o"],
+    product:"Aryl ketone (e.g., acetophenone) — no polyacylation or rearrangement",
+    mechanism:"Electrophilic Aromatic Substitution — Friedel–Crafts Acylation (via acylium ion)",
+    type:"Aromatic Acylation",
+    yield:"75–90%",
+    temp:"25–40°C",
+    catalyst:"AlCl3 (stoichiometric, complexes with ketone product)",
+    solvent:"DCM or CS2",
+    time:"1–3 hr",
+    safety:["AlCl3 is corrosive and moisture-reactive — fume hood","Acyl chlorides are lachrymatory and corrosive","Quench carefully into ice-cold water"],
+    green:2
+  },
+  {
+    id:"williamson-ether-synthesis",
+    reactant:["sodium ethoxide","alkoxide","phenoxide","sodium phenoxide"],
+    reagent:["alkyl halide","ch3i","bromoethane","primary halide"],
+    product:"Unsymmetrical ether (via SN2 attack of alkoxide on primary halide)",
+    mechanism:"Williamson Ether Synthesis (SN2 substitution)",
+    type:"Ether Synthesis",
+    yield:"70–92%",
+    temp:"25–70°C",
+    catalyst:"None",
+    solvent:"Dry ethanol or DMF (aprotic favors SN2)",
+    time:"1–6 hr",
+    safety:["Alkyl halides are volatile and toxic — fume hood","Alkoxides are corrosive and moisture-sensitive","Avoid tertiary halides (elimination competes)"],
+    green:3
+  },
+  {
+    id:"wurtz-reaction",
+    reactant:["alkyl halide","bromoethane","1-bromopropane","methyl iodide"],
+    reagent:["na","sodium","dry ether","wurtz"],
+    product:"Symmetrical higher alkane (coupling of two alkyl groups)",
+    mechanism:"Wurtz Reaction (free-radical coupling on sodium metal surface)",
+    type:"Coupling",
+    yield:"50–70% (limited by side coupling)",
+    temp:"Reflux in dry ether",
+    catalyst:"Sodium metal (stoichiometric)",
+    solvent:"Dry diethyl ether",
+    time:"2–5 hr",
+    safety:["Sodium metal reacts violently with water/moisture","Ether is highly flammable — no open flames","Best suited only for symmetrical products"],
+    green:1
+  },
+  {
+    id:"kolbe-electrolysis",
+    reactant:["sodium acetate","carboxylate salt","sodium propanoate"],
+    reagent:["electrolysis","electrode","aqueous electrolysis"],
+    product:"Symmetrical alkane (via radical decarboxylation at the anode) + CO2",
+    mechanism:"Kolbe Electrolysis (anodic oxidation, radical decarboxylation, radical dimerization)",
+    type:"Electrochemical Coupling",
+    yield:"40–65%",
+    temp:"25°C (aqueous, room temperature)",
+    catalyst:"Pt electrodes (electrolytic, not a chemical catalyst)",
+    solvent:"Water (concentrated carboxylate solution)",
+    time:"1–4 hr electrolysis",
+    safety:["Electrolysis generates flammable H2/CO2 gases — ventilate well","Handle electrodes and power supply per electrical safety protocol"],
+    green:3
+  },
+  {
+    id:"reimer-tiemann",
+    reactant:["phenol","cresol"],
+    reagent:["chcl3","naoh","chloroform","reimer-tiemann"],
+    product:"Salicylaldehyde (2-hydroxybenzaldehyde) via dichlorocarbene intermediate",
+    mechanism:"Reimer–Tiemann Reaction (dichlorocarbene electrophilic attack, then hydrolysis)",
+    type:"Aromatic Formylation",
+    yield:"30–50% (moderate, side products common)",
+    temp:"60–70°C",
+    catalyst:"None (NaOH generates :CCl2 carbene in situ)",
+    solvent:"Aqueous NaOH",
+    time:"1–2 hr",
+    safety:["Chloroform is a suspected carcinogen — fume hood","Concentrated NaOH is caustic — wear gloves and goggles"],
+    green:1
+  },
+  {
+    id:"kolbe-schmitt",
+    reactant:["sodium phenoxide","phenol sodium salt"],
+    reagent:["co2","carbon dioxide","kolbe-schmitt"],
+    product:"Salicylic acid (2-hydroxybenzoic acid) after acidification",
+    mechanism:"Kolbe–Schmitt Reaction (electrophilic carboxylation of phenoxide by CO2)",
+    type:"Aromatic Carboxylation",
+    yield:"70–85%",
+    temp:"125–140°C, 4–7 atm CO2",
+    catalyst:"None (sodium phenoxide is both substrate and mild base)",
+    solvent:"Solvent-free (solid-gas reaction)",
+    time:"2–4 hr under pressure",
+    safety:["Reaction run under pressurized CO2 — use rated autoclave equipment","Hot phenoxide is caustic and irritating"],
+    green:3
+  },
+  {
+    id:"cannizzaro-reaction",
+    reactant:["benzaldehyde","formaldehyde","non-enolizable aldehyde","hcho"],
+    reagent:["naoh concentrated","conc. koh","strong base no alpha h"],
+    product:"Equimolar alcohol + carboxylate salt (disproportionation product)",
+    mechanism:"Cannizzaro Reaction (base-induced disproportionation via hydride transfer)",
+    type:"Disproportionation",
+    yield:"60–80% (per product)",
+    temp:"25–60°C",
+    catalyst:"None (concentrated NaOH is stoichiometric base)",
+    solvent:"Concentrated aqueous NaOH",
+    time:"1–3 hr",
+    safety:["Only occurs with aldehydes lacking alpha-hydrogens","Concentrated NaOH is highly caustic — wear PPE","Aromatic aldehydes may be irritating — fume hood"],
+    green:3
+  },
+  {
+    id:"haloform-reaction",
+    reactant:["acetone","ethanol","methyl ketone","acetaldehyde"],
+    reagent:["i2 naoh","naoi","nabr naoh","haloform","iodoform test"],
+    product:"Iodoform (CHI3, yellow precipitate) + carboxylate salt",
+    mechanism:"Haloform Reaction (successive alpha-halogenation then base cleavage)",
+    type:"Oxidative Cleavage / Halogenation",
+    yield:"65–85%",
+    temp:"25–50°C",
+    catalyst:"None (NaOH drives halogenation and cleavage)",
+    solvent:"Aqueous NaOH",
+    time:"20–40 min",
+    safety:["I2/NaOH mixtures are irritating — wear gloves","Iodoform has a persistent odor — use fume hood"],
+    green:3
+  },
+  {
+    id:"clemmensen-reduction",
+    reactant:["acetophenone","aryl ketone","aldehyde ketone"],
+    reagent:["zn hg","zn-hg amalgam","hcl conc","clemmensen"],
+    product:"Corresponding alkylbenzene (C=O fully reduced to CH2)",
+    mechanism:"Clemmensen Reduction (surface-mediated reduction under strongly acidic conditions)",
+    type:"Reduction",
+    yield:"70–90%",
+    temp:"Reflux with conc. HCl",
+    catalyst:"Zn(Hg) amalgam",
+    solvent:"Concentrated HCl",
+    time:"3–6 hr reflux",
+    safety:["Mercury amalgam requires careful handling and disposal","Conc. HCl is corrosive — fume hood","Not suitable for acid- or base-sensitive substrates"],
+    green:1
+  },
+  {
+    id:"wolff-kishner-reduction",
+    reactant:["acetophenone","aryl ketone","aldehyde ketone"],
+    reagent:["n2h4","hydrazine","koh ethylene glycol","wolff-kishner"],
+    product:"Corresponding alkylbenzene (C=O fully reduced to CH2, via hydrazone)",
+    mechanism:"Wolff–Kishner Reduction (hydrazone formation, then base-mediated deprotonation/N2 loss)",
+    type:"Reduction",
+    yield:"70–90%",
+    temp:"180–200°C (high-boiling glycol solvent)",
+    catalyst:"KOH or NaOH (strong base)",
+    solvent:"Ethylene glycol or diethylene glycol",
+    time:"3–8 hr",
+    safety:["Hydrazine is toxic and a suspected carcinogen — fume hood","High-temperature reflux — use appropriate heating apparatus","Preferred over Clemmensen for acid-sensitive substrates"],
+    green:2
+  },
+  {
+    id:"gabriel-phthalimide-synthesis",
+    reactant:["potassium phthalimide","phthalimide"],
+    reagent:["alkyl halide","ch3i","bromoethane","gabriel"],
+    product:"Pure primary amine (after hydrazinolysis, free of 2°/3° amine contamination)",
+    mechanism:"Gabriel Synthesis (SN2 N-alkylation, then hydrazinolysis to liberate amine)",
+    type:"Amine Synthesis",
+    yield:"60–85%",
+    temp:"Reflux (alkylation step), then reflux with N2H4",
+    catalyst:"None",
+    solvent:"DMF (alkylation), ethanol (hydrazinolysis)",
+    time:"4–8 hr total",
+    safety:["Alkyl halides are toxic — fume hood","Hydrazine is toxic and carcinogenic — handle with care","Not applicable to aryl halides (no SNAr under these conditions)"],
+    green:2
+  },
+  {
+    id:"hofmann-bromamide-degradation",
+    reactant:["acetamide","primary amide","benzamide"],
+    reagent:["br2 naoh","naoh br2","hofmann bromamide","nabr naoh"],
+    product:"Primary amine with one fewer carbon (loss of carbonyl carbon as CO2 equivalent)",
+    mechanism:"Hofmann Bromamide Degradation (isocyanate intermediate via nitrene rearrangement)",
+    type:"Degradation / Rearrangement",
+    yield:"45–70%",
+    temp:"0–5°C (bromination), then warm to complete rearrangement",
+    catalyst:"None (NaOH is both base and reagent)",
+    solvent:"Aqueous NaOH",
+    time:"1–3 hr",
+    safety:["Br2/NaOH mixture is corrosive and toxic — fume hood","Exothermic — add reagents slowly with cooling"],
+    green:2
+  },
+  {
+    id:"beckmann-rearrangement",
+    reactant:["cyclohexanone oxime","ketoxime","oxime"],
+    reagent:["h2so4 conc","pcl5","socl2","beckmann"],
+    product:"Substituted amide (e.g., caprolactam from cyclohexanone oxime)",
+    mechanism:"Beckmann Rearrangement (anti-periplanar group migration to electron-deficient N)",
+    type:"Rearrangement",
+    yield:"70–90%",
+    temp:"0–25°C, then warm to complete rearrangement",
+    catalyst:"Conc. H2SO4 or PCl5 (activates the leaving group on N)",
+    solvent:"None (neat acid) or DCM",
+    time:"1–3 hr",
+    safety:["Concentrated acids are highly corrosive — fume hood","Reaction can be exothermic — add oxime slowly with cooling"],
+    green:2
+  },
+  {
+    id:"hydroboration-oxidation",
+    reactant:["propene","1-methylcyclohexene","alkene","terminal alkene"],
+    reagent:["b2h6","bh3","borane","h2o2 naoh"],
+    product:"Anti-Markovnikov alcohol (syn addition, boron on less substituted carbon)",
+    mechanism:"Hydroboration–Oxidation (concerted syn addition, then retention-of-configuration oxidation)",
+    type:"Addition (Anti-Markovnikov Hydration)",
+    yield:"85–95%",
+    temp:"0–25°C (hydroboration), 25°C (oxidation)",
+    catalyst:"None",
+    solvent:"THF or diethyl ether",
+    time:"1–2 hr total",
+    safety:["Borane (BH3/B2H6) is pyrophoric and toxic — strict inert-atmosphere handling","H2O2 oxidation step is exothermic — add slowly with cooling"],
+    green:2
+  },
+  {
+    id:"acid-catalyzed-hydration",
+    reactant:["propene","2-methylpropene","alkene"],
+    reagent:["h2so4 dilute","h3o+","dilute h2so4 water","markovnikov hydration"],
+    product:"Markovnikov alcohol (OH on more substituted carbon, via carbocation)",
+    mechanism:"Acid-Catalyzed Electrophilic Hydration (via more stable carbocation intermediate)",
+    type:"Addition (Markovnikov Hydration)",
+    yield:"75–88%",
+    temp:"60–80°C",
+    catalyst:"Dilute H2SO4 or H3PO4 (protonates alkene)",
+    solvent:"Water (aqueous acid)",
+    time:"1–3 hr",
+    safety:["Dilute acid is still corrosive — wear gloves and goggles","Carbocation rearrangement can give minor isomeric byproducts"],
+    green:3
+  },
+  {
+    id:"baeyer-villiger-oxidation",
+    reactant:["acetophenone","cyclohexanone","ketone"],
+    reagent:["mcpba","peracid","h2o2 acid","baeyer-villiger"],
+    product:"Ester or lactone (oxygen inserted next to the carbonyl; migration favors more substituted group)",
+    mechanism:"Baeyer–Villiger Oxidation (Criegee intermediate, then concerted alkyl migration)",
+    type:"Oxidation (C–C to C–O insertion)",
+    yield:"65–88%",
+    temp:"0–25°C",
+    catalyst:"None (peracid is stoichiometric oxidant)",
+    solvent:"DCM or chloroform",
+    time:"2–12 hr",
+    safety:["mCPBA is a peroxide — shock/heat sensitive, store cold","Corrosive and an oxidizer — avoid contact with reducing agents"],
+    green:2
+  },
+  {
+    id:"claisen-condensation",
+    reactant:["ethyl acetate","ester","methyl propanoate"],
+    reagent:["naoet","sodium ethoxide","strong alkoxide base"],
+    product:"Beta-keto ester (e.g., ethyl acetoacetate) after acidic workup",
+    mechanism:"Claisen Condensation (enolate formation, nucleophilic acyl substitution, ethoxide loss)",
+    type:"Condensation",
+    yield:"60–80%",
+    temp:"Reflux in dry ethanol",
+    catalyst:"Sodium ethoxide (stoichiometric base, must exceed product pKa)",
+    solvent:"Dry ethanol (anhydrous, to avoid ester hydrolysis)",
+    time:"2–6 hr reflux",
+    safety:["Sodium ethoxide is corrosive and moisture-sensitive","Reaction must be anhydrous — trace water hydrolyzes ester/product"],
+    green:3
+  },
+  {
+    id:"michael-addition",
+    reactant:["diethyl malonate","active methylene compound","malonic ester"],
+    reagent:["methyl vinyl ketone","enone","alpha beta unsaturated ketone","michael acceptor"],
+    product:"1,5-dicarbonyl addition product (conjugate addition, 1,4-addition)",
+    mechanism:"Michael Addition (enolate nucleophile conjugate-adds to the beta-carbon of the enone)",
+    type:"Conjugate Addition",
+    yield:"70–90%",
+    temp:"0–25°C",
+    catalyst:"Mild base (e.g., NaOEt or piperidine, catalytic)",
+    solvent:"Ethanol or THF",
+    time:"1–4 hr",
+    safety:["Base is mild but still irritating — wear gloves and goggles","Michael acceptors can be irritating/lachrymatory — use fume hood"],
+    green:3
+  }
+];
+
+/* Generic fallback classification, used when no explicit rule matches */
+function genericFallback(reactant, reagent){
+  const r = reactant.toLowerCase();
+  const g = reagent.toLowerCase();
+  let guess = {
+    product:"Unable to match a specific literature reaction — structure-based estimate only",
+    mechanism:"Undetermined (insufficient rule match)",
+    type:"Unclassified",
+    yield:"40–60% (low-confidence estimate)",
+    temp:"25°C (assumed room temperature)",
+    catalyst:"Not determined",
+    solvent:"Not determined",
+    time:"Not determined",
+    safety:["Treat all unknown reagent combinations as hazardous until confirmed","Consult SDS (Safety Data Sheet) for every reactant and reagent","Perform on small scale first, in a fume hood, with full PPE"],
+    green:3,
+    confidence:"low"
+  };
+
+  if(/oh\b|alcohol|ethanol|methanol|propanol/.test(r) && /(kmno4|cro3|pcc|oxid)/.test(g)){
+    guess.product = "Oxidized carbonyl / carboxylic acid product (depends on 1°/2°/3° alcohol)";
+    guess.mechanism = "Oxidation";
+    guess.type = "Oxidation";
+    guess.green = 2;
+  } else if(/br|cl|halide|iodide/.test(r) && /(oh|naoh|koh|base)/.test(g)){
+    guess.product = "Substitution or elimination product depending on halide class and base strength";
+    guess.mechanism = "SN1/SN2/E1/E2 (needs halide class + base strength to disambiguate)";
+    guess.type = "Substitution/Elimination";
+  } else if(/ene\b|alkene|propene|butene/.test(r) && /(h2|br2|hbr|hcl|h2o)/.test(g)){
+    guess.product = "Addition product across the C=C double bond";
+    guess.mechanism = "Electrophilic or catalytic addition";
+    guess.type = "Addition";
+  } else if(/benzene|aromatic|toluene/.test(r)){
+    guess.product = "Substituted aromatic ring product (needs specific electrophile to confirm)";
+    guess.mechanism = "Likely Electrophilic Aromatic Substitution (EAS)";
+    guess.type = "Aromatic Substitution";
+  }
+  return guess;
+}
+
+function normalize(s){
+  return (s||"").toLowerCase().trim();
+}
+
+function matchReaction(reactantInput, reagentInput){
+  const r = normalize(reactantInput);
+  const g = normalize(reagentInput);
+  if(!r && !g) return null;
+
+  let best = null, bestScore = 0;
+  for(const rule of REACTIONS){
+    const rHit = rule.reactant.some(k => r.includes(k));
+    const gHit = rule.reagent.some(k => g.includes(k));
+    let score = (rHit?2:0) + (gHit?2:0);
+    if(score > bestScore){ bestScore = score; best = rule; }
+  }
+  if(best && bestScore >= 3){
+    return {...best, confidence:"high"};
+  }
+  return {...genericFallback(reactantInput, reagentInput)};
+}
+
+/* ---------- UI wiring ---------- */
+const EXAMPLES = [
+  {label:"Benzene + HNO3/H2SO4", reactant:"Benzene", reagent:"HNO3 + H2SO4"},
+  {label:"2-Bromobutane + NaOH (alc.)", reactant:"2-Bromobutane", reagent:"NaOH alcoholic"},
+  {label:"Ethanol + PCC", reactant:"Ethanol", reagent:"PCC"},
+  {label:"Propene + HBr", reactant:"Propene", reagent:"HBr"},
+  {label:"Acetic acid + Ethanol/H2SO4", reactant:"Acetic acid", reagent:"Ethanol + H2SO4"},
+  {label:"Benzene + CH3COCl/AlCl3", reactant:"Benzene", reagent:"Acetyl chloride + AlCl3"},
+  {label:"Phenol + CHCl3/NaOH", reactant:"Phenol", reagent:"Chloroform + NaOH"},
+  {label:"Acetophenone + Zn-Hg/HCl", reactant:"Acetophenone", reagent:"Zn-Hg amalgam + conc. HCl"},
+  {label:"Propene + B2H6/H2O2-NaOH", reactant:"Propene", reagent:"BH3 then H2O2 NaOH"},
+];
+
+const examplesEl = document.getElementById('examples');
+EXAMPLES.forEach(ex=>{
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.textContent = ex.label;
+  chip.onclick = ()=>{
+    document.getElementById('reactant').value = ex.reactant;
+    document.getElementById('reagent').value = ex.reagent;
+    document.getElementById('reactant').focus();
+  };
+  examplesEl.appendChild(chip);
+});
+
+// Delegate clicks on example chips so static HTML buttons also work
+examplesEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button.chip');
+  if(!btn || !examplesEl.contains(btn)) return;
+  const label = btn.textContent.trim();
+  const ex = EXAMPLES.find(o=>o.label === label);
+  if(ex){
+    document.getElementById('reactant').value = ex.reactant;
+    document.getElementById('reagent').value = ex.reagent;
+    document.getElementById('reactant').focus();
+  }
+});
+
+function renderStars(n){
+  let out = '';
+  for(let i=0;i<5;i++){
+    out += `<span class="${i<n?'star-on':'star-off'}">★</span>`;
+  }
+  return out;
+}
+
+function formatSpectra(spec){
+  return `
+    <div class="spectra-list">
+      <div class="spectra-item"><span class="spec-label">IR:</span>${spec.ir}</div>
+      <div class="spectra-item"><span class="spec-label">¹H NMR:</span>${spec.h1}</div>
+      <div class="spectra-item"><span class="spec-label">¹³C NMR:</span>${spec.c13}</div>
+    </div>
+  `;
+}
+
+function predictSpectra(product, type){
+  const p = (product||'').toLowerCase();
+  const t = (type||'').toLowerCase();
+  const spec = {ir:'No strong prediction available', h1:'No strong prediction available', c13:'No strong prediction available'};
+
+  if(/carboxylic acid|carboxylate|carboxylic/.test(p) || /carboxylic acid/.test(t)){
+    spec.ir = 'Broad O–H 2500–3300 cm⁻¹, strong C=O 1700–1725 cm⁻¹';
+    spec.h1 = 'Alkyl/methylene 0.9–2.5 ppm; broad acid O–H 10.5–12 ppm';
+    spec.c13 = 'Carbonyl 170–185 ppm; alkyl 10–60 ppm';
+  } else if(/alcohol|phenol|hydroxy/.test(p) || /alcohol/.test(t)){
+    spec.ir = 'Broad O–H 3200–3600 cm⁻¹, C–O 1000–1300 cm⁻¹';
+    spec.h1 = 'Alcohol/phenol proton 1–5 ppm broad, alkyl/aromatic protons 0.9–8 ppm';
+    spec.c13 = 'C–O carbon 50–90 ppm; alkyl 10–60 ppm; aromatic 110–160 ppm';
+  } else if(/aldehyde/.test(p) || /aldehyde/.test(t)){
+    spec.ir = 'Sharp C=O 1720–1740 cm⁻¹, C–H aldehyde 2720–2820 cm⁻¹';
+    spec.h1 = 'Aldehyde proton 9.5–10 ppm, alkyl 0.9–2.5 ppm';
+    spec.c13 = 'Aldehyde carbon 190–205 ppm; alkyl 10–60 ppm';
+  } else if(/ketone/.test(p) || /ketone/.test(t)){
+    spec.ir = 'Strong C=O 1700–1725 cm⁻¹';
+    spec.h1 = 'α-CH 2.0–2.5 ppm; alkyl 0.9–2.5 ppm';
+    spec.c13 = 'Carbonyl 205–220 ppm; alkyl 10–50 ppm';
+  } else if(/ester/.test(p) || /ester/.test(t)){
+    spec.ir = 'Strong C=O 1735–1750 cm⁻¹, C–O 1050–1300 cm⁻¹';
+    spec.h1 = 'OCH2/CH3 3.5–4.5 ppm; alkyl 0.9–2.5 ppm';
+    spec.c13 = 'Carbonyl 165–175 ppm; OCH2/CH3 50–70 ppm';
+  } else if(/alkene|olefin|double bond/.test(p) || /addition/.test(t) || /alkene/.test(t)){
+    spec.ir = 'C=C stretch 1620–1680 cm⁻¹, =C–H 3020–3100 cm⁻¹';
+    spec.h1 = 'Vinylic protons 4.5–6.5 ppm, alkyl 0.9–2.5 ppm';
+    spec.c13 = 'Sp2 carbons 110–150 ppm, sp3 carbons 10–50 ppm';
+  } else if(/alkane|saturated/.test(p) || /hydrogenation|reduction/.test(t)){
+    spec.ir = 'C–H stretch 2850–2960 cm⁻¹';
+    spec.h1 = 'Alkyl protons 0.9–2.0 ppm';
+    spec.c13 = 'Alkyl carbons 10–45 ppm';
+  } else if(/aromatic|benzene|aryl/.test(p) || /aromatic/.test(t)){
+    spec.ir = 'Aromatic C–H 3000–3100 cm⁻¹, C=C ring 1450–1600 cm⁻¹';
+    spec.h1 = 'Aromatic protons 6.5–8.5 ppm';
+    spec.c13 = 'Aromatic carbons 110–160 ppm';
+  }
+
+  return spec;
+}
+
+document.getElementById('reactant').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('predictBtn').click();
+  }
+});
+
+document.getElementById('reagent').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('predictBtn').click();
+  }
+});
+
+document.getElementById('predictBtn').addEventListener('click', ()=>{
+  const reactant = document.getElementById('reactant').value.trim();
+  const reagent = document.getElementById('reagent').value.trim();
+  const hint = document.getElementById('hintMsg');
+
+  if(!reactant || !reagent){
+    hint.textContent = "Enter both a reactant and a reagent to run a prediction.";
+    return;
+  }
+  hint.textContent = "";
+
+  const result = matchReaction(reactant, reagent);
+
+  // Reaction preview strip
+  document.getElementById('previewPanel').style.display = 'block';
+  document.getElementById('rxReactant').innerHTML = `<span class="rx-label">Reactant</span>${reactant}`;
+  document.getElementById('rxReagent').innerHTML = `<span class="rx-label">Reagent</span>${reagent}`;
+  const rxProduct = document.getElementById('rxProduct');
+  rxProduct.classList.remove('filled');
+  document.getElementById('rxArrow').classList.remove('active');
+  document.getElementById('rxArrow2').classList.remove('active');
+
+  setTimeout(()=>{
+    document.getElementById('rxArrow').classList.add('active');
+  }, 100);
+  setTimeout(()=>{
+    document.getElementById('rxArrow2').classList.add('active');
+  }, 350);
+  setTimeout(()=>{
+    rxProduct.innerHTML = `<span class="rx-label">Product</span>${result.product.split('(')[0].split('—')[0].trim().slice(0,40)}`;
+    rxProduct.classList.add('filled');
+  }, 550);
+
+  // Results
+  document.getElementById('outProduct').textContent = result.product;
+  document.getElementById('outMechanism').textContent = result.mechanism;
+  document.getElementById('outType').textContent = result.type;
+  document.getElementById('outYield').textContent = result.yield;
+  document.getElementById('outTemp').textContent = result.temp;
+  document.getElementById('outCatalyst').textContent = result.catalyst;
+  document.getElementById('outSolvent').textContent = result.solvent;
+  const spectra = predictSpectra(result.product, result.type);
+  document.getElementById('outSpectra').innerHTML = formatSpectra(spectra);
+  document.getElementById('outTime').textContent = result.time;
+  document.getElementById('outGreen').innerHTML = renderStars(result.green);
+
+  const safetyEl = document.getElementById('outSafety');
+  safetyEl.innerHTML = '';
+  result.safety.forEach(s=>{
+    const li = document.createElement('li');
+    li.textContent = s;
+    safetyEl.appendChild(li);
+  });
+
+  const tag = document.getElementById('confidenceTag');
+  if(result.confidence === 'high'){
+    tag.textContent = 'Matched known reaction rule';
+    tag.className = 'confidence-tag confidence-high';
+  } else {
+    tag.textContent = 'Low confidence — generic estimate';
+    tag.className = 'confidence-tag confidence-low';
+  }
+
+  const resultsPanel = document.getElementById('results');
+  resultsPanel.classList.add('show');
+  setTimeout(()=>{
+    resultsPanel.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 600);
+});
+
+/* =========================================================
+   Organic Component Analysis — Page + Engine
+   ========================================================= */
+
+const ORGANIC_COMPOUNDS = [
+  /* ---------------- Carboxylic acids ---------------- */
+  {
+    names:["benzoic acid"],
+    appearance:"White crystalline solid, feathery needles, faint benzaldehyde-like odour",
+    solubility:"Sparingly soluble in cold water; soluble in hot water, alcohol, ether",
+    nature:"Acidic (turns blue litmus red; effervesces with NaHCO3)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH) attached to benzene ring",
+    derivative:"Methyl benzoate (Fischer esterification) or benzanilide"
+  },
+  {
+    names:["salicylic acid","2-hydroxybenzoic acid"],
+    appearance:"White crystalline solid, needle-like crystals",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Acidic (turns blue litmus red; violet colour with neutral FeCl3)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH) and phenolic –OH on benzene ring",
+    derivative:"Acetylsalicylic acid (aspirin) via acetylation"
+  },
+  {
+    names:["oxalic acid","ethanedioic acid"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Soluble in water and alcohol",
+    nature:"Acidic (strong dicarboxylic acid, turns blue litmus red)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2)",
+    derivative:"Diethyl oxalate (esterification) or calcium oxalate precipitate"
+  },
+  {
+    names:["formic acid","methanoic acid"],
+    appearance:"Colourless liquid, pungent penetrating odour, corrosive",
+    solubility:"Miscible with water in all proportions",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH); also gives positive Tollens' test (contains –CHO-like reducing H)",
+    derivative:"Ethyl formate ester or silver mirror test (Tollens' reagent, positive)"
+  },
+  {
+    names:["acetic acid","ethanoic acid","glacial acetic acid"],
+    appearance:"Colourless liquid, pungent vinegar-like odour",
+    solubility:"Miscible with water in all proportions",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH)",
+    derivative:"Ethyl acetate (Fischer esterification) or acetanilide"
+  },
+  {
+    names:["succinic acid","butanedioic acid"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Soluble in hot water and alcohol; sparingly soluble in cold water",
+    nature:"Acidic (dicarboxylic acid)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2)",
+    derivative:"Diethyl succinate or succinic anhydride (on heating)"
+  },
+  {
+    names:["malonic acid","propanedioic acid"],
+    appearance:"White crystalline solid",
+    solubility:"Soluble in water and alcohol",
+    nature:"Acidic (dicarboxylic acid)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2)",
+    derivative:"Diethyl malonate; decarboxylates readily on heating"
+  },
+  {
+    names:["tartaric acid","2,3-dihydroxybutanedioic acid"],
+    appearance:"White crystalline solid, odourless, sour taste",
+    solubility:"Highly soluble in water; soluble in alcohol",
+    nature:"Acidic",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2) with –OH × 2 (hydroxy-diacid)",
+    derivative:"Fehling's solution test positive (reduces Cu2+); potassium bitartrate precipitate"
+  },
+  {
+    names:["citric acid","2-hydroxypropane-1,2,3-tricarboxylic acid"],
+    appearance:"White crystalline solid, odourless, sour taste",
+    solubility:"Highly soluble in water; soluble in alcohol",
+    nature:"Acidic",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Tricarboxylic acid (–COOH × 3) with one –OH",
+    derivative:"Trisodium citrate or triethyl citrate ester"
+  },
+  {
+    names:["cinnamic acid","3-phenylprop-2-enoic acid"],
+    appearance:"White crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring + C=C double bond)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH) conjugated with C=C and benzene ring",
+    derivative:"Decolourises bromine water (unsaturation test); ethyl cinnamate ester"
+  },
+  {
+    names:["phthalic acid","benzene-1,2-dicarboxylic acid"],
+    appearance:"White crystalline solid",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Acidic (dicarboxylic acid)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2) on benzene ring",
+    derivative:"Phthalic anhydride (on heating) or diethyl phthalate"
+  },
+  {
+    names:["anthranilic acid","2-aminobenzoic acid"],
+    appearance:"White to pale-yellow crystalline solid",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Amphoteric (acidic –COOH and basic –NH2 both present)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Carboxylic acid (–COOH) and primary aromatic amine (–NH2)",
+    derivative:"Methyl anthranilate ester or diazotisation/coupling product"
+  },
+  {
+    names:["m-nitrobenzoic acid","meta-nitrobenzoic acid"],
+    appearance:"Pale-yellow crystalline solid",
+    solubility:"Sparingly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (nitro group); S and halogens absent",
+    functionalGroup:"Carboxylic acid (–COOH) and nitro group (–NO2) on benzene ring",
+    derivative:"Methyl m-nitrobenzoate ester"
+  },
+  /* ---------------- Phenols ---------------- */
+  {
+    names:["phenol","carbolic acid","hydroxybenzene"],
+    appearance:"Colourless to pink crystalline solid, characteristic sharp odour, deliquescent",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Weakly acidic (does not effervesce with NaHCO3; neutral to litmus)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic hydroxyl (–OH on benzene ring); violet colour with neutral FeCl3",
+    derivative:"2,4,6-Tribromophenol (with bromine water, white ppt) or phenyl benzoate"
+  },
+  {
+    names:["resorcinol","1,3-dihydroxybenzene"],
+    appearance:"White to light-tan crystalline solid",
+    solubility:"Highly soluble in water and alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH × 2 (dihydric phenol)",
+    derivative:"Violet-blue colour with FeCl3; tribromo derivative with bromine water"
+  },
+  {
+    names:["catechol","1,2-dihydroxybenzene","pyrocatechol"],
+    appearance:"White to light-tan crystalline solid, turns brown on air exposure",
+    solubility:"Highly soluble in water and alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH × 2 (ortho-dihydric phenol)",
+    derivative:"Green colour with FeCl3, turning red on further addition"
+  },
+  {
+    names:["hydroquinone","quinol","1,4-dihydroxybenzene"],
+    appearance:"White to light-grey crystalline solid, darkens on exposure to air/light",
+    solubility:"Soluble in water and alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH × 2 (para-dihydric phenol)",
+    derivative:"Transient blue-green colour with FeCl3 (fades quickly); reducing agent (photographic developer)"
+  },
+  {
+    names:["pyrogallol","1,2,3-trihydroxybenzene"],
+    appearance:"White to light-grey crystalline solid, darkens rapidly in air",
+    solubility:"Highly soluble in water and alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH × 3 (trihydric phenol)",
+    derivative:"Red colouration with FeCl3; strong reducing agent (absorbs O2 in alkaline solution)"
+  },
+  {
+    names:["alpha-naphthol","1-naphthol","α-naphthol"],
+    appearance:"White to pale-pink crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (fused aromatic rings)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH on naphthalene ring",
+    derivative:"Blue colour with FeCl3; azo dye formation with diazonium salts"
+  },
+  {
+    names:["beta-naphthol","2-naphthol","β-naphthol"],
+    appearance:"White to pale-yellow crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (fused aromatic rings)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH on naphthalene ring",
+    derivative:"Green colour with FeCl3; azo dye formation with diazonium salts"
+  },
+  {
+    names:["o-cresol","2-methylphenol","ortho-cresol"],
+    appearance:"Colourless to pale-yellow liquid/low-melting solid, phenolic odour",
+    solubility:"Slightly soluble in water; soluble in alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH with methyl substituent",
+    derivative:"Blue colouration with FeCl3; tribromo derivative"
+  },
+  {
+    names:["p-cresol","4-methylphenol","para-cresol"],
+    appearance:"White crystalline solid, phenolic odour",
+    solubility:"Slightly soluble in water; soluble in alcohol",
+    nature:"Weakly acidic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH with methyl substituent",
+    derivative:"Blue colouration with FeCl3; dibromo derivative"
+  },
+  /* ---------------- Amines ---------------- */
+  {
+    names:["aniline","phenylamine","aminobenzene"],
+    appearance:"Colourless to pale-yellow oily liquid, darkens on exposure to air/light",
+    solubility:"Sparingly soluble in water; miscible with alcohol, ether",
+    nature:"Basic (weak base; turns red litmus faintly blue)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2)",
+    derivative:"Acetanilide (via acetylation) or dye test (diazotisation and coupling)"
+  },
+  {
+    names:["o-toluidine","2-methylaniline","ortho-toluidine"],
+    appearance:"Colourless to pale-yellow liquid, darkens on standing",
+    solubility:"Slightly soluble in water; soluble in alcohol, ether",
+    nature:"Basic (weak base)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2)",
+    derivative:"Acet-o-toluidide (via acetylation)"
+  },
+  {
+    names:["p-toluidine","4-methylaniline","paratoluidine","para-toluidine"],
+    appearance:"White to light-brown crystalline solid",
+    solubility:"Slightly soluble in water; soluble in alcohol, ether",
+    nature:"Basic (weak base)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2)",
+    derivative:"Acet-p-toluidide (via acetylation)"
+  },
+  {
+    names:["m-toluidine","3-methylaniline","meta-toluidine"],
+    appearance:"Colourless to pale-yellow liquid",
+    solubility:"Slightly soluble in water; soluble in alcohol, ether",
+    nature:"Basic (weak base)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2)",
+    derivative:"Acet-m-toluidide (via acetylation)"
+  },
+  {
+    names:["o-nitroaniline","2-nitroaniline","ortho-nitroaniline"],
+    appearance:"Yellow to orange crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Very weakly basic (deactivated by –NO2 group)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (amine + nitro); S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2) with nitro group (–NO2)",
+    derivative:"Acetyl derivative; reduction gives o-phenylenediamine"
+  },
+  {
+    names:["p-nitroaniline","4-nitroaniline","para-nitroaniline"],
+    appearance:"Yellow crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Very weakly basic (deactivated by –NO2 group)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (amine + nitro); S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2) with nitro group (–NO2)",
+    derivative:"Acetyl derivative; reduction gives p-phenylenediamine"
+  },
+  {
+    names:["m-nitroaniline","3-nitroaniline","meta-nitroaniline"],
+    appearance:"Yellow crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Weakly basic",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (amine + nitro); S and halogens absent",
+    functionalGroup:"Primary aromatic amine (–NH2) with nitro group (–NO2)",
+    derivative:"Acetyl derivative; reduction gives m-phenylenediamine"
+  },
+  {
+    names:["diphenylamine"],
+    appearance:"White to light-tan crystalline solid",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Very weakly basic (secondary aromatic amine)",
+    class:"Aromatic",
+    saturation:"Unsaturated (two aromatic rings)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Secondary aromatic amine (–NH–)",
+    derivative:"Diphenylnitrosamine (with HNO2); used in diphenylamine test for nitrates"
+  },
+  {
+    names:["benzylamine","phenylmethanamine"],
+    appearance:"Colourless liquid, ammonia-like odour",
+    solubility:"Miscible with water; soluble in alcohol, ether",
+    nature:"Basic (stronger base than aniline; turns red litmus blue readily)",
+    class:"Aromatic (aliphatic –NH2, aromatic ring present)",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary aliphatic amine (–CH2NH2) attached to benzene ring",
+    derivative:"Benzylamine hydrochloride or benzamide (on acylation)"
+  },
+  /* ---------------- Amides ---------------- */
+  {
+    names:["urea","carbamide"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Highly soluble in water; sparingly soluble in alcohol",
+    nature:"Neutral (very weakly basic in practice, neutral to litmus)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Amide (–CONH2) × 2, diamide of carbonic acid",
+    derivative:"Biuret (on heating) — confirmed by biuret test (violet colour with CuSO4/NaOH)"
+  },
+  {
+    names:["thiourea"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Soluble in water and alcohol",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N and S both present; halogens absent",
+    functionalGroup:"Thioamide (–CS–NH2) × 2, sulfur analogue of urea",
+    derivative:"Positive Lassaigne's test for both N and S; forms metal thiourea complexes"
+  },
+  {
+    names:["benzamide"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Neutral (weakly basic)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Amide (–CONH2) attached to benzene ring",
+    derivative:"Benzoic acid (on hydrolysis) confirmed by melting point"
+  },
+  {
+    names:["acetamide","ethanamide"],
+    appearance:"White crystalline solid, mousy odour",
+    solubility:"Highly soluble in water; soluble in alcohol",
+    nature:"Neutral (weakly basic)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Amide (–CONH2)",
+    derivative:"Acetic acid (on hydrolysis); acetamide + NaOH liberates ammonia on warming"
+  },
+  {
+    names:["acetanilide","n-phenylacetamide"],
+    appearance:"White crystalline flaky solid, odourless",
+    solubility:"Sparingly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Neutral (weakly basic)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Anilide / substituted amide (–NHCOCH3)",
+    derivative:"Aniline (on hydrolysis) or p-nitroacetanilide (on nitration)"
+  },
+  {
+    names:["p-nitroacetanilide","4-nitroacetanilide"],
+    appearance:"Pale-yellow crystalline solid",
+    solubility:"Insoluble in cold water; soluble in hot water, alcohol",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (amide + nitro); S and halogens absent",
+    functionalGroup:"Amide (–NHCOCH3) and nitro group (–NO2)",
+    derivative:"p-Nitroaniline (on hydrolysis)"
+  },
+  /* ---------------- Aldehydes ---------------- */
+  {
+    names:["formaldehyde","methanal"],
+    appearance:"Colourless gas/solution (formalin), pungent suffocating odour",
+    solubility:"Highly soluble in water (as formalin)",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO)",
+    derivative:"Positive Tollens' (silver mirror) and Fehling's test; forms white ppt with 2,4-DNP"
+  },
+  {
+    names:["acetaldehyde","ethanal"],
+    appearance:"Colourless volatile liquid, pungent fruity odour",
+    solubility:"Miscible with water",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO)",
+    derivative:"2,4-Dinitrophenylhydrazone (orange ppt); positive iodoform test"
+  },
+  {
+    names:["benzaldehyde"],
+    appearance:"Colourless to pale-yellow liquid, characteristic bitter-almond odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO) attached to benzene ring",
+    derivative:"2,4-Dinitrophenylhydrazone (orange-red precipitate); negative iodoform test"
+  },
+  {
+    names:["salicylaldehyde","2-hydroxybenzaldehyde"],
+    appearance:"Colourless to pale-yellow oily liquid, characteristic odour",
+    solubility:"Slightly soluble in water; soluble in alcohol, ether",
+    nature:"Weakly acidic (phenolic –OH present)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO) and phenolic –OH on benzene ring",
+    derivative:"Violet colour with FeCl3; 2,4-DNP derivative"
+  },
+  {
+    names:["cinnamaldehyde"],
+    appearance:"Pale-yellow oily liquid, characteristic cinnamon odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring + conjugated C=C)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO) conjugated with C=C double bond",
+    derivative:"Decolourises bromine water; 2,4-DNP derivative"
+  },
+  {
+    names:["vanillin","4-hydroxy-3-methoxybenzaldehyde"],
+    appearance:"White to pale-yellow crystalline solid, characteristic vanilla odour",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Weakly acidic (phenolic –OH present)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO), phenolic –OH, and methoxy (–OCH3) groups",
+    derivative:"Violet-blue colour with FeCl3; 2,4-DNP derivative"
+  },
+  /* ---------------- Ketones ---------------- */
+  {
+    names:["acetone","propanone","dimethyl ketone"],
+    appearance:"Colourless volatile liquid, characteristic sweetish odour",
+    solubility:"Miscible with water in all proportions; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ketone (>C=O)",
+    derivative:"2,4-Dinitrophenylhydrazone (orange ppt); positive iodoform test (yellow ppt)"
+  },
+  {
+    names:["acetophenone","methyl phenyl ketone"],
+    appearance:"Colourless to pale-yellow liquid/low-melting solid, characteristic odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ketone (>C=O) attached to benzene ring",
+    derivative:"2,4-Dinitrophenylhydrazone (orange ppt); positive iodoform test"
+  },
+  {
+    names:["benzophenone","diphenylmethanone"],
+    appearance:"White crystalline solid, faint rose-like odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (two aromatic rings)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ketone (>C=O) between two benzene rings",
+    derivative:"2,4-Dinitrophenylhydrazone (orange-red ppt); negative iodoform test"
+  },
+  {
+    names:["cyclohexanone"],
+    appearance:"Colourless to pale-yellow oily liquid, acetone-like/peppermint odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic (alicyclic)",
+    saturation:"Saturated (ring is saturated, no C=C)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ketone (>C=O) in a six-membered ring",
+    derivative:"2,4-Dinitrophenylhydrazone (yellow ppt)"
+  },
+  /* ---------------- Alcohols ---------------- */
+  {
+    names:["methanol","methyl alcohol","wood alcohol"],
+    appearance:"Colourless volatile liquid, faint alcoholic odour",
+    solubility:"Miscible with water in all proportions",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Primary alcohol (–OH)",
+    derivative:"Negative iodoform test; ester derivative with 3,5-dinitrobenzoyl chloride"
+  },
+  {
+    names:["ethanol","ethyl alcohol"],
+    appearance:"Colourless volatile liquid, characteristic odour",
+    solubility:"Miscible with water in all proportions",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Primary alcohol (–OH)",
+    derivative:"3,5-Dinitrobenzoate ester or iodoform test (positive, yellow ppt)"
+  },
+  {
+    names:["isopropanol","isopropyl alcohol","propan-2-ol","2-propanol"],
+    appearance:"Colourless volatile liquid, characteristic odour",
+    solubility:"Miscible with water in all proportions",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Secondary alcohol (–OH)",
+    derivative:"Positive iodoform test (yellow ppt); oxidises to acetone"
+  },
+  {
+    names:["n-butanol","butan-1-ol","butyl alcohol"],
+    appearance:"Colourless liquid, characteristic banana-like odour",
+    solubility:"Sparingly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Primary alcohol (–OH)",
+    derivative:"3,5-Dinitrobenzoate ester; negative iodoform test"
+  },
+  {
+    names:["glycerol","glycerine","propane-1,2,3-triol"],
+    appearance:"Colourless, viscous, sweet-tasting liquid",
+    solubility:"Miscible with water in all proportions",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Polyhydric alcohol (–OH × 3)",
+    derivative:"Acrolein test (on heating with KHSO4, pungent odour)"
+  },
+  {
+    names:["benzyl alcohol","phenylmethanol"],
+    appearance:"Colourless liquid, faint pleasant aromatic odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Primary alcohol (–CH2OH) attached to benzene ring",
+    derivative:"Benzoic acid (on oxidation); benzyl benzoate ester"
+  },
+  /* ---------------- Esters ---------------- */
+  {
+    names:["ethyl acetate"],
+    appearance:"Colourless volatile liquid, characteristic fruity odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ester (–COO–)",
+    derivative:"Hydrolyses on heating with NaOH to sodium acetate and ethanol"
+  },
+  {
+    names:["methyl salicylate","oil of wintergreen"],
+    appearance:"Colourless to pale-yellow oily liquid, characteristic wintergreen odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral (weakly acidic phenolic –OH also present)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ester (–COO–) and phenolic –OH",
+    derivative:"Violet colour with FeCl3 (after slight hydrolysis); salicylic acid on hydrolysis"
+  },
+  {
+    names:["ethyl benzoate"],
+    appearance:"Colourless liquid, pleasant fruity odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ester (–COO–) attached to benzene ring",
+    derivative:"Benzoic acid and ethanol on hydrolysis"
+  },
+  /* ---------------- Carbohydrates ---------------- */
+  {
+    names:["glucose","dextrose","d-glucose"],
+    appearance:"White crystalline solid, sweet taste",
+    solubility:"Highly soluble in water; insoluble in ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO) and multiple –OH groups (polyhydroxy aldehyde)",
+    derivative:"Osazone (with phenylhydrazine) — characteristic needle-shaped crystals; positive Fehling's/Tollens' test"
+  },
+  {
+    names:["fructose","levulose"],
+    appearance:"White crystalline solid, sweet taste",
+    solubility:"Highly soluble in water; insoluble in ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ketone (>C=O) and multiple –OH groups (polyhydroxy ketone)",
+    derivative:"Osazone (same as glucose osazone, phenylhydrazine test); positive Seliwanoff's test (fast, red colour)"
+  },
+  {
+    names:["sucrose","cane sugar","table sugar"],
+    appearance:"White crystalline solid, sweet taste",
+    solubility:"Highly soluble in water; insoluble in ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Non-reducing disaccharide (glycosidic linkage, no free –CHO)",
+    derivative:"Negative Fehling's/Tollens' test (non-reducing); hydrolyses to glucose + fructose with dilute acid"
+  },
+  {
+    names:["starch"],
+    appearance:"White amorphous powder, odourless",
+    solubility:"Insoluble in cold water; forms colloidal solution in hot water",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Polysaccharide of glucose units (glycosidic linkages)",
+    derivative:"Deep blue colour with iodine solution (characteristic starch-iodine test)"
+  },
+  /* ---------------- Aromatic hydrocarbons & halides ---------------- */
+  {
+    names:["benzene"],
+    appearance:"Colourless liquid, characteristic aromatic odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"None (parent aromatic hydrocarbon)",
+    derivative:"Nitrobenzene (nitration) or bromobenzene (bromination with FeBr3)"
+  },
+  {
+    names:["toluene","methylbenzene"],
+    appearance:"Colourless liquid, sweet pungent odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"None (aromatic hydrocarbon, methyl substituent)",
+    derivative:"Trinitrotoluene (on nitration) or benzoic acid (on oxidation with KMnO4)"
+  },
+  {
+    names:["naphthalene"],
+    appearance:"White crystalline solid, characteristic 'mothball' odour",
+    solubility:"Insoluble in water; soluble in alcohol, benzene",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (fused aromatic rings)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"None (parent fused-ring aromatic hydrocarbon)",
+    derivative:"Picrate of naphthalene (charge-transfer complex, yellow crystals)"
+  },
+  {
+    names:["nitrobenzene"],
+    appearance:"Pale-yellow oily liquid, almond-like odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (as nitro group); S and halogens absent",
+    functionalGroup:"Nitro group (–NO2) on benzene ring",
+    derivative:"m-Dinitrobenzene (further nitration) or aniline (on reduction with Sn/HCl)"
+  },
+  {
+    names:["chlorobenzene"],
+    appearance:"Colourless liquid, almond-like odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"Halogen (Cl) present; N and S absent",
+    functionalGroup:"Aryl halide (C–Cl)",
+    derivative:"Positive Beilstein test (green flame); nitration gives o-/p-chloronitrobenzene"
+  },
+  {
+    names:["bromobenzene"],
+    appearance:"Colourless to pale-yellow liquid",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"Halogen (Br) present; N and S absent",
+    functionalGroup:"Aryl halide (C–Br)",
+    derivative:"Positive Beilstein test (green flame); reacts with Mg to form Grignard reagent"
+  },
+  {
+    names:["o-dichlorobenzene","1,2-dichlorobenzene"],
+    appearance:"Colourless liquid, pleasant aromatic odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"Halogen (Cl × 2) present; N and S absent",
+    functionalGroup:"Aryl halide (C–Cl × 2)",
+    derivative:"Positive Beilstein test (green flame)"
+  },
+  {
+    names:["p-dichlorobenzene","1,4-dichlorobenzene"],
+    appearance:"White crystalline solid, characteristic mothball-like odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"Halogen (Cl × 2) present; N and S absent",
+    functionalGroup:"Aryl halide (C–Cl × 2)",
+    derivative:"Positive Beilstein test (green flame)"
+  },
+  {
+    names:["chloroform","trichloromethane"],
+    appearance:"Colourless volatile liquid, characteristic sweet odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"Halogen (Cl × 3) present; N and S absent",
+    functionalGroup:"Haloalkane (C–Cl × 3)",
+    derivative:"Positive Beilstein test (green flame); carbylamine test (with primary amine + KOH, foul odour)"
+  },
+  {
+    names:["iodoform","triiodomethane"],
+    appearance:"Yellow crystalline solid, characteristic pungent (saffron-like) odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"Halogen (I × 3) present; N and S absent",
+    functionalGroup:"Haloalkane (C–I × 3)",
+    derivative:"Positive Beilstein test (green flame); characteristic yellow colour and odour itself confirm identity"
+  },
+  /* ---------------- Sulfur / miscellaneous ---------------- */
+  {
+    names:["thioacetamide"],
+    appearance:"White to pale-yellow crystalline solid",
+    solubility:"Soluble in water and alcohol",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N and S both present; halogens absent",
+    functionalGroup:"Thioamide (–CS–NH2)",
+    derivative:"Positive Lassaigne's test for both N and S; used as H2S source in qualitative inorganic analysis"
+  },
+  {
+    names:["sulfanilic acid","4-aminobenzenesulfonic acid","sulphanilic acid"],
+    appearance:"White crystalline solid (exists as zwitterion)",
+    solubility:"Slightly soluble in cold water; soluble in hot water",
+    nature:"Amphoteric (zwitterionic — acidic –SO3H and basic –NH2)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N and S both present; halogens absent",
+    functionalGroup:"Sulfonic acid (–SO3H) and primary aromatic amine (–NH2)",
+    derivative:"Diazonium salt formation, used in azo dye synthesis"
+  },
+  {
+    names:["saccharin"],
+    appearance:"White crystalline solid, intensely sweet taste",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol",
+    nature:"Acidic (imide N–H is acidic)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N and S both present; halogens absent",
+    functionalGroup:"Sulfonamide/imide ring (cyclic sulfonimide)",
+    derivative:"Positive Lassaigne's test for both N and S; hydrolyses to 2-sulfobenzoic acid"
+  },
+  {
+    names:["ddt","dichlorodiphenyltrichloroethane"],
+    appearance:"White crystalline/waxy solid, faint odour",
+    solubility:"Insoluble in water; soluble in organic solvents",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (two aromatic rings) with a saturated aliphatic –CCl3 centre",
+    elements:"Halogen (Cl multiple) present; N and S absent",
+    functionalGroup:"Aryl chloride / trichloromethyl group",
+    derivative:"Positive Beilstein test (green flame)"
+  }
+  ,
+  /* ---------------- Additional compounds (expanded) ---------------- */
+  {
+    names:["pyridine"],
+    appearance:"Colourless liquid with a penetrating, fish-like odour",
+    solubility:"Miscible with water; miscible with many organic solvents",
+    nature:"Basic (heterocyclic aromatic base; turns red litmus blue)",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (aromatic heterocycle)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Pyridine ring (aromatic heterocycle with basic lone pair on N)",
+    derivative:"Pyridine N-oxide or quaternary pyridinium salts"
+  },
+  {
+    names:["pyrrole"],
+    appearance:"Colourless to yellowish oily liquid, unpleasant odour; darkens on standing",
+    solubility:"Slightly soluble in water; soluble in organic solvents",
+    nature:"Weakly basic (the NH hydrogen is somewhat acidic; less basic than typical amines)",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (five-membered aromatic heterocycle)",
+    elements:"N present; S absent",
+    functionalGroup:"Pyrrole ring (–NH in a five-membered aromatic heterocycle)",
+    derivative:"N-alkylpyrroles or N-acyl derivatives; electrophilic substitution at C-2/C-3"
+  },
+  {
+    names:["furan"],
+    appearance:"Colourless volatile liquid, ethereal odour",
+    solubility:"Slightly soluble in water; soluble in alcohol and ether",
+    nature:"Neutral (weakly aromatic)",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (five-membered aromatic heterocycle)",
+    elements:"O present; N and S absent",
+    functionalGroup:"Furan ring (oxygen-containing heterocycle)",
+    derivative:"Diels–Alder adducts; oxidises to maleic anhydride under strong conditions"
+  },
+  {
+    names:["thiophene"],
+    appearance:"Colourless liquid with a pleasant aromatic odour",
+    solubility:"Slightly soluble in water; soluble in organic solvents",
+    nature:"Neutral",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (five-membered aromatic heterocycle)",
+    elements:"S present; N absent",
+    functionalGroup:"Thiophene ring (sulfur-containing heterocycle)",
+    derivative:"Brominated thiophenes; oxidation to sulfoxides/sulfones under strong conditions"
+  },
+  {
+    names:["aspirin","acetylsalicylic acid"],
+    appearance:"White crystalline powder",
+    solubility:"Slightly soluble in water; soluble in alcohol and ether",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N absent; S and halogens absent",
+    functionalGroup:"Acetyl ester of salicylic acid (ester + phenolic –OH)",
+    derivative:"Salicylic acid on hydrolysis; methyl salicylate via alternative esterification"
+  },
+  {
+    names:["glycine"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Highly soluble in water; soluble in alcohol",
+    nature:"Zwitterionic / amphoteric (both acidic and basic groups)",
+    class:"Amino acid",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Amino (–NH2) and carboxylic acid (–COOH)",
+    derivative:"Forms peptides; gives positive ninhydrin test (purple/blue)"
+  },
+  {
+    names:["alanine"],
+    appearance:"White crystalline solid",
+    solubility:"Soluble in water; soluble in alcohol",
+    nature:"Zwitterionic (amphoteric)",
+    class:"Amino acid",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Amino (–NH2) and carboxylic acid (–COOH)",
+    derivative:"Peptide formation; positive ninhydrin test"
+  },
+  {
+    names:["oleic acid"],
+    appearance:"Colourless to pale yellow oily liquid (unsaturated fatty acid)",
+    solubility:"Insoluble in water; soluble in organic solvents and hot alcohol",
+    nature:"Acidic (weak carboxylic acid)",
+    class:"Aliphatic (unsaturated fatty acid)",
+    saturation:"Unsaturated (cis C=C present)",
+    elements:"N, S, halogens — absent",
+    functionalGroup:"Long-chain monounsaturated carboxylic acid (–COOH)",
+    derivative:"Methyl oleate (ester); hydrogenation gives stearic acid"
+  },
+  {
+    names:["stearic acid"],
+    appearance:"White waxy solid",
+    solubility:"Insoluble in water; soluble in hot alcohol and organic solvents",
+    nature:"Acidic (carboxylic acid)",
+    class:"Aliphatic (saturated fatty acid)",
+    saturation:"Saturated",
+    elements:"N, S, halogens — absent",
+    functionalGroup:"Long-chain saturated carboxylic acid (–COOH)",
+    derivative:"Methyl stearate (ester); saponification gives soaps"
+  },
+  {
+    names:["phenylacetic acid"],
+    appearance:"Colourless oily liquid with pleasant odour",
+    solubility:"Slightly soluble in water; soluble in alcohol and ether",
+    nature:"Acidic",
+    class:"Aromatic (with aliphatic side chain)",
+    saturation:"Saturated (side-chain saturated)",
+    elements:"N, S, halogens — absent",
+    functionalGroup:"Carboxylic acid attached to benzyl group (–CH2–COOH)",
+    derivative:"Benzyl esters; used as a precursor in fine chemical synthesis"
+  },
+  {
+    names:["benzyl chloride"],
+    appearance:"Colourless to pale-yellow liquid with a sweet aromatic odour",
+    solubility:"Slightly soluble in water; miscible with organic solvents",
+    nature:"Neutral",
+    class:"Aromatic (benzylic halide)",
+    saturation:"Saturated (benzylic CH2Cl)",
+    elements:"Halogen (Cl) present; N and S absent",
+    functionalGroup:"Benzyl halide (–CH2Cl attached to phenyl)",
+    derivative:"Undergoes SN1/SN2 substitution to benzyl alcohol, benzylamine, or benzyl ethers"
+  },
+
+  /* ---------------- Additional acids ---------------- */
+  {
+    names:["propanoic acid","propionic acid"],
+    appearance:"Colourless oily liquid, sharp rancid-butter-like odour",
+    solubility:"Miscible with water in all proportions",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH)",
+    derivative:"Ethyl propanoate (esterification) or propanamide"
+  },
+  {
+    names:["butyric acid","butanoic acid"],
+    appearance:"Colourless oily liquid, rancid-butter odour",
+    solubility:"Miscible with water; soluble in alcohol and ether",
+    nature:"Acidic (turns blue litmus red)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Carboxylic acid (–COOH)",
+    derivative:"Ethyl butyrate (fruity ester) via Fischer esterification"
+  },
+  {
+    names:["lactic acid","2-hydroxypropanoic acid"],
+    appearance:"Colourless to pale-yellow syrupy liquid, odourless",
+    solubility:"Miscible with water and alcohol",
+    nature:"Acidic (weak carboxylic acid)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Hydroxy acid (–OH and –COOH on same chain)",
+    derivative:"Undergoes esterification and oxidation to pyruvic acid; optically active"
+  },
+  {
+    names:["maleic acid","cis-butenedioic acid"],
+    appearance:"White crystalline solid",
+    solubility:"Soluble in water and alcohol",
+    nature:"Acidic (dicarboxylic acid)",
+    class:"Aliphatic (unsaturated)",
+    saturation:"Unsaturated (C=C present, cis isomer)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Unsaturated dicarboxylic acid (–COOH × 2)",
+    derivative:"Forms maleic anhydride on heating; decolourises Br2 water and Baeyer's reagent"
+  },
+  {
+    names:["adipic acid","hexanedioic acid"],
+    appearance:"White crystalline solid, odourless",
+    solubility:"Slightly soluble in cold water; soluble in hot water and alcohol",
+    nature:"Acidic (dicarboxylic acid)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Dicarboxylic acid (–COOH × 2), six-carbon chain",
+    derivative:"Key monomer for nylon-6,6 via condensation with hexamethylenediamine"
+  },
+  {
+    names:["picric acid","2,4,6-trinitrophenol"],
+    appearance:"Bright yellow crystalline solid",
+    solubility:"Slightly soluble in cold water; soluble in hot water, alcohol, ether",
+    nature:"Strongly acidic phenol (turns blue litmus red, stronger acid than phenol)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N present (three NO2 groups); S and halogens absent",
+    functionalGroup:"Phenolic –OH heavily activated by three nitro groups",
+    derivative:"Forms explosive metal picrates; used historically as a dye and antiseptic"
+  },
+
+  /* ---------------- Additional phenols ---------------- */
+  {
+    names:["m-cresol","3-methylphenol","meta-cresol"],
+    appearance:"Colourless to pale-yellow liquid, phenolic odour",
+    solubility:"Slightly soluble in water; soluble in alcohol and ether",
+    nature:"Weakly acidic (turns blue litmus faintly red; violet-blue with FeCl3)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH with a methyl substituent",
+    derivative:"Undergoes bromination readily; forms methylphenyl acetate on acetylation"
+  },
+  {
+    names:["guaiacol","2-methoxyphenol"],
+    appearance:"Colourless to pale-yellow oily liquid, smoky odour",
+    solubility:"Slightly soluble in water; soluble in alcohol, ether",
+    nature:"Weakly acidic (phenolic)",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Phenolic –OH with an ortho methoxy (–OCH3) group",
+    derivative:"Gives positive FeCl3 test (blue-green colour); used in vanillin synthesis"
+  },
+
+  /* ---------------- Amines by degree & heterocyclic amines ---------------- */
+  {
+    names:["ethylamine","aminoethane"],
+    appearance:"Colourless gas or liquid (b.p. 17°C), fishy ammonia-like odour",
+    solubility:"Miscible with water",
+    nature:"Basic (turns red litmus blue; strong base compared to aniline)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Primary amine (–NH2)",
+    derivative:"Gives carbylamine (isocyanide) test positive; forms sulfonamide with benzenesulfonyl chloride (Hinsberg test)"
+  },
+  {
+    names:["diethylamine"],
+    appearance:"Colourless liquid, strong fishy/ammoniacal odour",
+    solubility:"Miscible with water",
+    nature:"Basic (turns red litmus blue; more basic than ethylamine)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Secondary amine (>NH)",
+    derivative:"Carbylamine test negative (no free -NH2); reacts with Hinsberg reagent to give an insoluble N,N-disubstituted sulfonamide"
+  },
+  {
+    names:["triethylamine"],
+    appearance:"Colourless liquid, fishy ammoniacal odour",
+    solubility:"Slightly soluble in water; miscible with organic solvents",
+    nature:"Basic (turns red litmus blue)",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Tertiary amine (>N–)",
+    derivative:"No reaction with Hinsberg reagent (no N–H); commonly used as a non-nucleophilic base/HCl scavenger"
+  },
+  {
+    names:["piperidine"],
+    appearance:"Colourless liquid, strong amine-like (peppery) odour",
+    solubility:"Miscible with water",
+    nature:"Strongly basic (cyclic secondary amine)",
+    class:"Heterocyclic aliphatic",
+    saturation:"Saturated (six-membered saturated N-heterocycle)",
+    elements:"N present; S and halogens absent",
+    functionalGroup:"Cyclic secondary amine (>NH in a saturated ring)",
+    derivative:"N-acylation gives N-acylpiperidines; used as a base/catalyst in organic synthesis"
+  },
+  {
+    names:["quinoline"],
+    appearance:"Colourless to pale-yellow liquid, darkens on standing, penetrating odour",
+    solubility:"Slightly soluble in water; miscible with organic solvents",
+    nature:"Weakly basic (pyridine-type ring nitrogen)",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (fused benzene + pyridine ring system)",
+    elements:"N present; S absent",
+    functionalGroup:"Fused bicyclic aromatic amine (pyridine ring fused to benzene)",
+    derivative:"Undergoes electrophilic substitution on the benzo ring; forms quaternary salts with alkyl halides"
+  },
+  {
+    names:["indole"],
+    appearance:"White to pale-yellow crystalline solid, naphthalene-like odour at low concentration",
+    solubility:"Insoluble in water; soluble in alcohol, ether, hot water",
+    nature:"Very weakly basic (essentially neutral; NH is weakly acidic)",
+    class:"Heterocyclic aromatic",
+    saturation:"Unsaturated (fused benzene + pyrrole ring system)",
+    elements:"N present; S absent",
+    functionalGroup:"Fused bicyclic aromatic heterocycle (benzo-fused pyrrole, –NH)",
+    derivative:"Undergoes electrophilic substitution preferentially at C-3; precursor to tryptophan-related chemistry"
+  },
+
+  /* ---------------- Ethers ---------------- */
+  {
+    names:["diethyl ether","ethoxyethane"],
+    appearance:"Colourless, highly volatile liquid, sweet characteristic odour",
+    solubility:"Slightly soluble in water; miscible with alcohol",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Ether linkage (–O–) between two ethyl groups",
+    derivative:"Cleaved by conc. HI to give ethyl iodide and ethanol; highly flammable, forms explosive peroxides on prolonged storage"
+  },
+  {
+    names:["anisole","methoxybenzene"],
+    appearance:"Colourless liquid, pleasant aromatic odour",
+    solubility:"Insoluble in water; soluble in alcohol, ether",
+    nature:"Neutral",
+    class:"Aromatic",
+    saturation:"Unsaturated (aromatic ring)",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aryl methyl ether (–OCH3 on benzene ring)",
+    derivative:"Undergoes EAS predominantly at ortho/para positions (ring-activating –OCH3); cleaved by HI to phenol + methyl iodide"
+  },
+
+  /* ---------------- Haloalkanes ---------------- */
+  {
+    names:["ethyl bromide","bromoethane"],
+    appearance:"Colourless volatile liquid, ether-like odour",
+    solubility:"Insoluble in water; miscible with organic solvents",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"Halogen (Br) present; N and S absent",
+    functionalGroup:"Primary alkyl bromide (–CH2Br)",
+    derivative:"Undergoes SN2 with NaOH(aq) to ethanol, or elimination with alcoholic KOH to ethene"
+  },
+  {
+    names:["chloroethane","ethyl chloride"],
+    appearance:"Colourless gas/volatile liquid (b.p. 12°C), ether-like odour",
+    solubility:"Slightly soluble in water; soluble in organic solvents",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"Halogen (Cl) present; N and S absent",
+    functionalGroup:"Primary alkyl chloride (–CH2Cl)",
+    derivative:"Reacts with Mg/dry ether to form a Grignard reagent (ethylmagnesium chloride)"
+  },
+
+  /* ---------------- Additional aldehydes / alcohols ---------------- */
+  {
+    names:["propionaldehyde","propanal"],
+    appearance:"Colourless liquid, pungent suffocating odour",
+    solubility:"Miscible with water",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Aldehyde (–CHO)",
+    derivative:"Positive Tollens' and Fehling's tests; forms propan-1-ol on reduction"
+  },
+  {
+    names:["isobutanol","isobutyl alcohol","2-methylpropan-1-ol"],
+    appearance:"Colourless liquid, mildly sweet odour",
+    solubility:"Slightly soluble in water; miscible with alcohol, ether",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Primary alcohol (–CH2OH) on a branched chain",
+    derivative:"Oxidised by acidified KMnO4/K2Cr2O7 to isobutyraldehyde then isobutyric acid"
+  },
+  {
+    names:["tert-butanol","tert-butyl alcohol","2-methylpropan-2-ol"],
+    appearance:"Colourless solid/liquid near room temperature, camphor-like odour",
+    solubility:"Miscible with water",
+    nature:"Neutral",
+    class:"Aliphatic",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Tertiary alcohol (–C(CH3)2OH)",
+    derivative:"Resistant to mild oxidation (no alpha-H); reacts fastest of the butanols in the Lucas test (immediate turbidity)"
+  },
+
+  /* ---------------- Sulfur-containing amino acid ---------------- */
+  {
+    names:["cysteine"],
+    appearance:"White crystalline solid",
+    solubility:"Soluble in water; slightly soluble in alcohol",
+    nature:"Zwitterionic / amphoteric",
+    class:"Amino acid",
+    saturation:"Saturated",
+    elements:"N present; S present (thiol group); halogens absent",
+    functionalGroup:"Amino (–NH2), carboxylic acid (–COOH) and thiol (–SH)",
+    derivative:"Oxidises readily to cystine (disulfide dimer); positive ninhydrin and sodium nitroprusside tests"
+  },
+
+  /* ---------------- Additional carbohydrate ---------------- */
+  {
+    names:["maltose"],
+    appearance:"White crystalline solid, sweet taste",
+    solubility:"Highly soluble in water",
+    nature:"Neutral",
+    class:"Carbohydrate (disaccharide)",
+    saturation:"Saturated",
+    elements:"N, S, halogens — all absent",
+    functionalGroup:"Reducing disaccharide (two glucose units, free anomeric –OH)",
+    derivative:"Positive Fehling's and Tollens' tests (reducing sugar); hydrolysed by maltase/dilute acid to glucose"
+  }
+];
+
+const COMPOUND_EXAMPLES = ["Benzoic acid","Aniline","Phenol","Glucose","Acetone","Urea","Salicylic acid","Naphthalene","Resorcinol","p-Nitroaniline","Thiourea","Chloroform","Pyridine","Pyrrole","Furan","Thiophene","Aspirin","Glycine","Alanine","Oleic acid","Stearic acid","Phenylacetic acid","Benzyl chloride","Lactic acid","Picric acid","Piperidine","Quinoline","Indole","Diethyl ether","Anisole","Cysteine","Maltose","tert-Butanol","Triethylamine"];
+
+const compoundExamplesEl = document.getElementById('compoundExamples');
+COMPOUND_EXAMPLES.forEach(name=>{
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.textContent = name;
+  chip.onclick = ()=>{
+    document.getElementById('compoundInput').value = name;
+    document.getElementById('compoundInput').focus();
+  };
+  compoundExamplesEl.appendChild(chip);
+});
+
+// Delegate clicks on compound example chips so static HTML buttons also work
+compoundExamplesEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button.chip');
+  if(!btn || !compoundExamplesEl.contains(btn)) return;
+  document.getElementById('compoundInput').value = btn.textContent.trim();
+  document.getElementById('compoundInput').focus();
+});
+
+function normalizeCompound(s){
+  return (s||"")
+    .toLowerCase()
+    .trim()
+    .replace(/[’']/g, "")
+    .replace(/\s+/g, " ");
+}
+
+/* Heuristic fallback for compounds not in the curated database */
+function organicFallback(nameInput){
+  const n = normalizeCompound(nameInput);
+  let guess = {
+    appearance:"Not determined — inspect physical state, colour, and odour of sample",
+    solubility:"Not determined — run cold water, hot water, alcohol, and ether solubility trials",
+    nature:"Not determined — test with blue and red litmus paper",
+    class:"Aliphatic (default assumption)",
+    saturation:"Not determined — run bromine water / Baeyer's (KMnO4) test for unsaturation",
+    elements:"Not determined — run Lassaigne's test for N, S, and halogens",
+    functionalGroup:"Not determined — run standard qualitative functional group tests",
+    derivative:"Not determined — select derivative test based on confirmed functional group",
+    confidence:"low"
+  };
+
+  if(/benzen|phenyl|aromatic|tolu|naphth|anilin|cresol|xylen|styren/.test(n)){
+    guess.class = "Aromatic";
+    guess.saturation = "Unsaturated (aromatic ring present)";
+  } else {
+    guess.class = "Aliphatic";
+  }
+
+  if(/oic acid|carboxylic|\bacid\b/.test(n)){
+    guess.nature = "Acidic (turns blue litmus red)";
+    guess.functionalGroup = "Carboxylic acid (–COOH), likely present";
+    guess.derivative = "Corresponding ester (Fischer esterification) or anilide";
+  } else if(/amin|anilin|amine/.test(n)){
+    guess.nature = "Basic (turns red litmus blue)";
+    guess.functionalGroup = "Amine (–NH2 / –NHR / –NR2), likely present";
+    guess.derivative = "Acetyl derivative (via acetylation)";
+  } else if(/phenol|\bol\b|hydroxy|alcohol/.test(n)){
+    guess.nature = /phenol|hydroxybenz/.test(n) ? "Weakly acidic (phenolic –OH)" : "Neutral";
+    guess.functionalGroup = /phenol|hydroxybenz/.test(n) ? "Phenolic –OH, likely present" : "Alcoholic –OH, likely present";
+    guess.derivative = "3,5-Dinitrobenzoate ester or acetylation product";
+  } else if(/one\b|ketone/.test(n)){
+    guess.nature = "Neutral";
+    guess.functionalGroup = "Ketone (>C=O), likely present";
+    guess.derivative = "2,4-Dinitrophenylhydrazone (2,4-DNP derivative)";
+  } else if(/al\b|aldehyde/.test(n)){
+    guess.nature = "Neutral";
+    guess.functionalGroup = "Aldehyde (–CHO), likely present";
+    guess.derivative = "2,4-Dinitrophenylhydrazone (2,4-DNP derivative)";
+  } else if(/amide/.test(n)){
+    guess.nature = "Neutral (weakly basic)";
+    guess.functionalGroup = "Amide (–CONH2), likely present";
+    guess.derivative = "Hydrolysis product (parent acid/amine)";
+  } else if(/ester|oate\b/.test(n)){
+    guess.nature = "Neutral";
+    guess.functionalGroup = "Ester (–COO–), likely present";
+    guess.derivative = "Hydrolysis with NaOH gives the parent acid/alcohol";
+  }
+
+  if(/amin|anilin|amide|nitro|nitrile|cyan/.test(n)){
+    guess.elements = "N likely present; confirm S and halogens via Lassaigne's test";
+  } else {
+    guess.elements = "N, S, halogens — likely absent; confirm via Lassaigne's test";
+  }
+  if(/chloro|bromo|iodo|fluoro|halide|halo/.test(n)){
+    guess.elements = "Halogen likely present (Beilstein test positive); confirm N and S via Lassaigne's test";
+  }
+  if(/thi|sulf|mercapto/.test(n)){
+    guess.elements = "S likely present; confirm N and halogens via Lassaigne's test";
+  }
+
+  if(/ene\b|yne\b|unsaturated/.test(n)){
+    guess.saturation = "Unsaturated (C=C or C≡C likely present)";
+  } else if(guess.class === "Aliphatic" && !/aromatic/.test(n)){
+    guess.saturation = "Saturated (no evidence of unsaturation from name)";
+  }
+
+  return guess;
+}
+
+/* Flatten the database into a single alias -> compound lookup table,
+   sorted so the longest (most specific) alias is checked first.
+   This is the fix: previously the search stopped at the first array
+   entry that loosely matched, which could return the wrong compound
+   (e.g. "p-nitroaniline" matching the generic "aniline" entry first). */
+const COMPOUND_INDEX = [];
+ORGANIC_COMPOUNDS.forEach(c=>{
+  c.names.forEach(alias=>{
+    COMPOUND_INDEX.push({ alias: normalizeCompound(alias), collapsed: normalizeCompound(alias).replace(/-/g," "), compound: c });
+  });
+});
+COMPOUND_INDEX.sort((a,b)=> b.alias.length - a.alias.length);
+
+function matchCompound(nameInput){
+  const raw = normalizeCompound(nameInput);
+  if(!raw) return null;
+  const collapsed = raw.replace(/[-,]/g, " ").replace(/\s+/g, " ").trim();
+
+  // 1. Exact match against any known alias (highest confidence)
+  for(const entry of COMPOUND_INDEX){
+    if(raw === entry.alias || collapsed === entry.collapsed){
+      return {...entry.compound, confidence:"high"};
+    }
+  }
+
+  // 2. Best (longest / most specific) alias contained in the input
+  for(const entry of COMPOUND_INDEX){
+    if(entry.alias.length >= 4 && (raw.includes(entry.alias) || collapsed.includes(entry.collapsed))){
+      return {...entry.compound, confidence:"high"};
+    }
+  }
+
+  // 3. No database match — fall back to name-based heuristic
+  return organicFallback(nameInput);
+}
+
+const REPORT_ITEMS = [
+  {key:"appearance", label:"Colour and Appearance"},
+  {key:"solubility", label:"Solubility"},
+  {key:"nature", label:"Acidic / Basic / Neutral"},
+  {key:"class", label:"Aliphatic / Aromatic"},
+  {key:"saturation", label:"Saturated / Unsaturated"},
+  {key:"elements", label:"Elements like N, S and halogens present/absent"},
+  {key:"functionalGroup", label:"Functional group present"},
+  {key:"derivative", label:"Derivative prepared"}
+];
+
+document.getElementById('analyzeBtn').addEventListener('click', ()=>{
+  const nameInput = document.getElementById('compoundInput').value.trim();
+  const hint = document.getElementById('compoundHint');
+
+  if(!nameInput){
+    hint.textContent = "Enter an organic compound name to run the analysis.";
+    return;
+  }
+  hint.textContent = "";
+
+  const result = matchCompound(nameInput);
+
+  document.getElementById('reportCompoundName').textContent = nameInput;
+  const tag = document.getElementById('reportConfidence');
+  if(result.confidence === 'high'){
+    tag.textContent = 'Matched known compound';
+    tag.style.background = 'rgba(124,255,196,0.12)';
+    tag.style.color = 'var(--phosphor)';
+    tag.style.borderColor = 'rgba(124,255,196,0.3)';
+  } else {
+    tag.textContent = 'Low confidence — heuristic estimate';
+    tag.style.background = 'rgba(255,176,32,0.12)';
+    tag.style.color = 'var(--amber)';
+    tag.style.borderColor = 'rgba(255,176,32,0.3)';
+  }
+
+  const listEl = document.getElementById('reportList');
+  listEl.innerHTML = '';
+  REPORT_ITEMS.forEach(item=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="report-item-label">${item.label}</span><span class="report-item-value">${result[item.key]}</span>`;
+    listEl.appendChild(li);
+  });
+
+  const reportPanel = document.getElementById('reportPanel');
+  reportPanel.style.display = 'block';
+  setTimeout(()=>{
+    reportPanel.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 100);
+
+  // Stash the latest result so the PDF button can use it without re-running the match
+  reportPanel.dataset.compoundName = nameInput;
+  reportPanel.dataset.confidence = result.confidence === 'high'
+    ? 'Matched known compound'
+    : 'Low confidence — heuristic estimate';
+});
+
+/* ---------- PDF export of the analysis report ---------- */
+document.getElementById('downloadPdfBtn').addEventListener('click', ()=>{
+  const pdfHint = document.getElementById('pdfHint');
+  const btn = document.getElementById('downloadPdfBtn');
+
+  const compoundName = document.getElementById('reportCompoundName').textContent.trim();
+  if(!compoundName || compoundName === '—'){
+    pdfHint.textContent = 'Run an analysis first.';
+    return;
+  }
+
+  if(!window.jspdf){
+    pdfHint.textContent = 'PDF library failed to load — check your internet connection.';
+    return;
+  }
+
+  btn.disabled = true;
+  pdfHint.textContent = 'Generating PDF…';
+
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const marginX = 48;
+    let y = 56;
+
+    // Header
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(20, 30, 26);
+    doc.text('LabMate AI — Organic Compound Analysis Report', marginX, y);
+    y += 20;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(90, 100, 96);
+    doc.text('Rule-based qualitative organic analysis prototype', marginX, y);
+    y += 10;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(marginX, y, pageWidth - marginX, y);
+    y += 26;
+
+    // Compound name + confidence
+    const reportPanel = document.getElementById('reportPanel');
+    const confidenceLabel = reportPanel.dataset.confidence || document.getElementById('reportConfidence').textContent;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(20, 30, 26);
+    doc.text('Given organic compound:', marginX, y);
+    y += 18;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(14);
+    doc.text(compoundName, marginX, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(10);
+    doc.setTextColor(120, 90, 20);
+    doc.text(confidenceLabel, marginX, y);
+    y += 26;
+
+    // Characteristics table
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(20, 30, 26);
+    doc.text('Characteristics', marginX, y);
+    y += 16;
+
+    doc.setDrawColor(220, 220, 220);
+    doc.line(marginX, y, pageWidth - marginX, y);
+    y += 4;
+
+    const listItems = document.querySelectorAll('#reportList .report-item-value');
+    const labelWidth = 190;
+    const valueMaxWidth = pageWidth - marginX*2 - labelWidth;
+
+    REPORT_ITEMS.forEach((item, idx)=>{
+      const valueEl = listItems[idx];
+      const value = valueEl ? valueEl.textContent : '';
+
+      const wrapped = doc.setFont('helvetica','normal').setFontSize(10).splitTextToSize(value, valueMaxWidth);
+      const rowHeight = Math.max(16, wrapped.length * 12 + 6);
+
+      if(y + rowHeight > doc.internal.pageSize.getHeight() - 56){
+        doc.addPage();
+        y = 56;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(80, 90, 86);
+      doc.text(`${idx+1}. ${item.label}`, marginX, y);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(20, 30, 26);
+      doc.text(wrapped, marginX + labelWidth, y);
+
+      y += rowHeight;
+      doc.setDrawColor(235, 235, 235);
+      doc.line(marginX, y - 4, pageWidth - marginX, y - 4);
+    });
+
+    y += 20;
+    if(y > doc.internal.pageSize.getHeight() - 100){
+      doc.addPage();
+      y = 56;
+    }
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.setTextColor(130, 130, 130);
+    const disclosure = doc.splitTextToSize(
+      'Generated by a rule-based keyword-matching prototype against a curated qualitative organic analysis database. Low-confidence results are heuristic estimates and should be verified experimentally.',
+      pageWidth - marginX*2
+    );
+    doc.text(disclosure, marginX, y);
+    y += disclosure.length * 10 + 6;
+    doc.text(`Generated: ${new Date().toLocaleString()}`, marginX, y);
+
+    const safeName = compoundName.replace(/[^a-z0-9]+/gi, '_').toLowerCase() || 'compound';
+    doc.save(`labmate_analysis_${safeName}.pdf`);
+    pdfHint.textContent = 'PDF downloaded.';
+  } catch(err){
+    console.error(err);
+    pdfHint.textContent = 'Could not generate PDF. See console for details.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('compoundInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('analyzeBtn').click();
+});
+
+/* ---------- Page nav (Reaction Predictor <-> Organic Component Analysis) ---------- */
+const navReaction = document.getElementById('navReaction');
+const navOrganic = document.getElementById('navOrganic');
+const mainPage = document.getElementById('mainPage');
+const organicPage = document.getElementById('organicPage');
+
+function showMainPage(){
+  mainPage.style.display = 'block';
+  organicPage.classList.remove('show');
+  navReaction.classList.add('active');
+  navOrganic.classList.remove('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showOrganicPage(){
+  mainPage.style.display = 'none';
+  organicPage.classList.add('show');
+  navOrganic.classList.add('active');
+  navReaction.classList.remove('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+navReaction.addEventListener('click', showMainPage);
+navOrganic.addEventListener('click', showOrganicPage);
+</script>
+
+</body></html>
